@@ -15,7 +15,7 @@
 
 | Phase | Content | Implementation record | Issue |
 |---|---|---|---|
-| 1 | The line from the center of the head of the figure drawn (§4.1; D1, S1–S6) | — | https://github.com/rcsoccersim/rcssmonitor/issues/84 |
+| 1 | The line from the center of the head of the figure drawn (§4.1; D1, S1–S7) | 4.1.2 (2026-12-02) | https://github.com/rcsoccersim/rcssmonitor/issues/84 |
 
 ## 1. Purpose and Policy
 
@@ -52,10 +52,11 @@
 |---|---|---|
 | S1 | The center of the head is the center of the box around the vertices that the head bone moves with a weight of 0.5 or more, in the head bone's space (the same rule as `boneBox()` of the web version). It is found once, when a body is read (`Figures3D::loadBody()`) | The head bone is at the base of the neck, and no bone points at the center of the head. Kept in the bone's space, it follows the bone through the neck's turn, the body's lean and the clips' motion. The weight leaves out the vertices at the border with the neck |
 | S2 | The vertices of the materials of the hairstyles and the beard (those whose `FigureBodySpec::bitOf()` is not 0) are left out | The Human bodies have all the hairstyles on top of each other. Long hair (`Hair_Long`) and buns (`Hair_Buns`) would widen the box backward and downward and move the center. The center does not change with the hairstyle drawn. The Mannequin has no hair, so the web version did not need it |
-| S3 | The vertices are `SkinVertex::rest` (the positions in the model's space in the rest pose, `GltfModel::computeRest()`) moved into the head bone's space by the inverse of the head node's matrix in the rest pose (`GltfModel::globals( rest )`) | `rest` is the position after the skin, in the same space also for quantized vertices and models of skins joined. A vertex that the head bone moves with a weight near 1 stays still in the bone's space whatever the pose |
+| S3 | The vertices are `SkinVertex::rest` (the positions in the model's space in the rest pose, `GltfModel::computeRest()`) moved into the head bone's space by the inverse of the head node's matrix in the rest pose (`GltfModel::globals( rest )`). → Changed to S7 in the implementation of Phase 1 | `rest` is the position after the skin, in the same space also for quantized vertices and models of skins joined. A vertex that the head bone moves with a weight near 1 stays still in the bone's space whatever the pose |
 | S4 | The center of the head each time it is drawn is found by `Figures3D::pose()`, and put in `SceneContent::figure_heads` as pairs of the player's index and the position in the world. A figure whose body has no center of the head is not put in | The poses are decided before the overlays (§2). `OverlayBuilder` reads `SceneContent` only, without knowing `Figures3D`. With the pairs, no special value is needed for a body without the center |
 | S5 | A player not in `figure_heads` (a player drawn as a cylinder, a player whose directions are not known, a figure whose body has no center of the head) has the line from straight above it at the height `head_height` of `picks`, as now | For a cylinder that is the center of the head's sphere, which is right. A pack of one's own without a mesh on the head still has the line |
 | S6 | ChangeLog and NEWS are not changed | The 3D view and the present look of the focus point are features of 20.0.0, not released yet, and this fixes a bug in them |
+| S7 | (Changing S3, during the implementation of Phase 1) A vertex is moved into the head bone's space by the inverse bind matrix of its joint of the head (the one of the most weight): the head bone's part of the skin, `global × inverse_bind × position` | As the skin itself, it does not depend on what changes `rest` later (`restAs()`, `settleCapture()` and so on) or on `computeRest()` being called. The same as `boneBox()` of the web version (the inverse bind matrix times the bind matrix). When the rest pose is the bind pose, it is the same point as by S3 |
 
 ## 4. Design
 
@@ -63,12 +64,12 @@
 
 #### 4.1.1 Design
 
-**The center of the head in the head bone's space (S1–S3)** — `src/view3d/figures_3d.h`, `figures_3d.cpp`
+**The center of the head in the head bone's space (S1, S2, S7)** — `src/view3d/figures_3d.h`, `figures_3d.cpp`
 
 - Add a static function `Figures3D::headCenter( model, rig, spec, &center )`, public so that the tests can call it.
   1. Find the head node `rig.node( HumanBone::Head )`. Without one, not found.
   2. Gather all the joints whose `joint_nodes` is the head node (in a model of skins joined, one node can be several joints).
-  3. For the vertices of the triangles of the parts (`primitives`) whose materials are not of the hairstyles or the beard (`spec.bitOf( material ) == 0`), if the sum of the weights of the joints of 2 is 0.5 or more, move `rest` by the inverse of the head node's matrix in the rest pose, and widen the box.
+  3. For the vertices of the triangles of the parts (`primitives`) whose materials are not of the hairstyles or the beard (`spec.bitOf( material ) == 0`), if the sum of the weights of the joints of 2 is 0.5 or more, move the vertex's position by the inverse bind matrix of that joint (the one of the most weight), and widen the box (S7; when planned, `rest` by the inverse of the head node's matrix in the rest pose, S3).
   4. Without vertices, not found; otherwise return the center of the box.
 - `Figures3D::Body` keeps the center of the head (in the head bone's space) and whether it is found, found at the end of `loadBody()`.
 - For the tests, add a public function to read a body's center of the head (e.g. `headCenterOf( body, &center )`).
@@ -83,9 +84,32 @@
 - Pass the player's index to `add_focus_point()`; if the player is in `content.figure_heads`, the line starts there; otherwise as now.
 - In the comment "the line of sight, from the eyes …" of `add_focus_point()` and the description of `addOverlays()` in `overlay_builder.h` (the focus point …), write that the line of a figure starts at the center of the head drawn.
 
-#### 4.1.2 Implementation
+#### 4.1.2 Implementation (2026-12-02)
 
-(written in the same commit as the implementation)
+- Added `Figures3D::headCenter( model, rig, spec, &center )` (static, public). It gathers the joints of the head's node, and of the vertices of the parts that are not hairstyles or the beard, moves those whose sum of the weights of the head's joints is `HEAD_WEIGHT` (0.5) or more into the head bone's space by the inverse bind matrix of the head's joint of the most weight, and returns the center of their box (S1, S2, S7).
+- Added `head_center` and `has_head_center` to `Figures3D::Body`, found at the end of `loadBody()`, read by `Figures3D::headCenterOf( body, &center )` (public).
+- Added `FigureHead { player, center }` and `figure_heads` to `SceneContent`, emptied by `clear()` and at the start of `Figures3D::pose()`.
+- `Figures3D::pose()`: for a figure whose body has the center of the head, moves it into the world by the head node's matrix of `globals()` and `modelMatrix()`, into `figure_heads` (S4). `modelMatrix()` is found once, for both the skin matrices and the center of the head.
+- `add_focus_point()` of `OverlayBuilder` takes the player's index, and draws the line from the player's point in `figure_heads` if it is there (S5). Its comment and the description of `addOverlays()` in `overlay_builder.h` were fixed (with a word on the option of all players' focus points too).
+- Decided from the plan: the vertices are moved into the head bone's space by the inverse bind matrices instead of `rest` and the matrix in the rest pose (S3), as S7.
+- The centers of the heads measured (in the rest pose, at 0 s of the idle clip):
+
+  | Body (height) | Above the head bone | Across from the head bone | Below the top of the head | Off straight above the player |
+  |---|---|---|---|---|
+  | The Mannequin (2.22 m), standing | 0.146 m | 0.026 m (0.025 m ahead) | 0.226 m | 0.044 m |
+  | The Mannequin, the neck at 60° | 0.146 m | 0.026 m | 0.226 m | 0.077 m |
+  | The Mannequin, leaning forward as it speeds up | 0.141 m | 0.047 m | 0.253 m | 0.330 m |
+  | The Human pack's man (1.85 m) | 0.089 m | 0.039 m | 0.192 m | 0.038 m |
+  | The Human pack's woman (1.85 m) | 0.103 m | 0.031 m | 0.178 m | 0.034 m |
+
+  - The start before (straight above the player) was about 4 cm off standing, and 33 cm off leaning forward.
+  - Without leaving out the hairstyles, the center of the woman's head would be 2.4 cm farther back and 1.4 cm lower in the head bone's space (the effect of S2).
+- The tests are as §6.
+- Checked (2026-12-02):
+  - In the Qt6 (Debug) and Qt5 (Release) builds, 77 of the 82 tests passed. The 5 that use OpenGL (export_batch, export_dialog, scene_3d, view_3d_renderer, offscreen_view_3d) were skipped, as the sandbox has no OpenGL. Both builds had no warnings.
+  - With the fix broken 4 ways, the tests added failed (the overlay not reading `figure_heads`, the hairstyles counted, the head bone's origin used, the point put straight above the player).
+  - The user ran `./cmake-helper.sh test qt5` and `qt6` outside the sandbox, and all the 82 tests passed. The 5 that use OpenGL passed too, not skipped (checked in the tests' log `Testing/Temporary/LastTest.log`: 0 skipped in all 5).
+  - The user saw on the screen that the focus line comes out of the center of the figure's head.
 
 ## 5. Phases
 
@@ -100,16 +124,17 @@
   - With the neck turned (`FigureActions::neck`), the center of the head turns about the head node too (the way of its horizontal offset changes).
   - For a Human body, the center of the head with the hairstyles and the beard left out is not farther back than the one found with them (no effect of the long hair).
   - `pose()` puts `figure_heads` for each figure, and the point is the center of the head moved by the head node's matrix of `worldNodes()`.
+  - (Added in the implementation) Leaning forward as it speeds up, the center of the head goes ahead of the player with the head (not straight above the player). Without figures, `figure_heads` is empty (`pose()`).
 - `test_overlay_builder`
   - With the selected player in `figure_heads`, the line comes out of that point. Another player's point is not used.
   - A player not in `figure_heads` is as now (the present checks of `focusPoint()` pass as they are).
-- The actual behavior: with a local rcg, make 3D images with the focus point shown, from a close-up camera, with the Mannequin and the Human pack, before and after the fix, and see that the line comes out of the center of the head.
+- The actual behavior: with a local rcg, make 3D images with the focus point shown, from a close-up camera, with the Mannequin and the Human pack, before and after the fix, and see that the line comes out of the center of the head. As the sandbox has no OpenGL, the user checks it outside the sandbox (CLAUDE.md; decided on 2026-12-02).
 
 ## 7. Files to Change (Expected)
 
 | File | Change |
 |---|---|
-| `src/view3d/figures_3d.h`, `src/view3d/figures_3d.cpp` | Find the center of the head (S1–S3), move it into the world in `pose()` (S4) |
+| `src/view3d/figures_3d.h`, `src/view3d/figures_3d.cpp` | Find the center of the head (S1, S2, S7), move it into the world in `pose()` (S4) |
 | `src/view3d/scene_content.h` | `FigureHead`, `figure_heads` |
 | `src/view3d/overlay_builder.h`, `src/view3d/overlay_builder.cpp` | The start of the line (S5), the description |
 | `test/test_figures_3d.cpp`, `test/test_overlay_builder.cpp` | §6 |
@@ -133,3 +158,12 @@
 - The user reviewed the plan and the drafts of the Issues. The user created `fix/focus-line-head` from develop (e6f18dd).
 - The plan ID is MON-02. The plan Issue https://github.com/rcsoccersim/rcssmonitor/issues/83 and the sub-Issue of Phase 1 https://github.com/rcsoccersim/rcssmonitor/issues/84 were created.
 - Next: start Phase 1 when the user says so.
+
+### 2026-12-02: Phase 1 started and implemented
+
+- The working environment changed, and OpenGL is not available in the sandbox any more (no GPU device is seen, and the sockets of X and Wayland cannot be connected to; Xvfb does not run either, as it cannot make its lock file in `/tmp`). The user decided to check the 5 tests that use OpenGL and the 3D images outside the sandbox, and wrote it in CLAUDE.md.
+- Phase 1 was started as the user said.
+- The vertices are moved into the head bone's space by the inverse bind matrices (S7, changing S3).
+- Implemented as 4.1.2. The tests, the builds and the centers of the heads measured are in 4.1.2 too.
+- The user ran all the tests, those that use OpenGL too, with Qt5 and Qt6 outside the sandbox, and checked the behavior on the screen (4.1.2).
+- Next: after the commit and the push, check the CI and record it in https://github.com/rcsoccersim/rcssmonitor/issues/84 . When the user confirms that Phase 1 is done, go on to the merge.

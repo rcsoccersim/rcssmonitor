@@ -287,10 +287,112 @@ private slots:
           still.motion.gait = 0.37; // walked, but not moving now
           QVERIFY( ( nodeAt( M_figures, still, 1.0, "hand_l" ) - hand_a ).length() < 1.0e-5f );
 
-          // no figures, no matrices
+          // no figures, no matrices, no heads
           content.figures.clear();
           M_figures.pose( content, 1.0 );
           QVERIFY( content.figure_joints.empty() );
+          QVERIFY( content.figure_heads.empty() );
+      }
+
+    /*!
+      the center of the head, where the line to the focus point starts
+      (docs/plan/2026-12-02-00_focus-line-head.md 4.1): pose() puts it for
+      each figure, moved with the head bone; in the head drawn (above the
+      bone at the base of the neck, ahead of it, below the top); turned with
+      the neck and carried with the lean, not straight above the player; the
+      human bodies' too, their hairstyles left out
+    */
+    void headCenter()
+      {
+          //! where pose() puts the center of a figure's head, and the head bone
+          auto posed = []( const Figures3D & figures,
+                           const FigureInstance & f,
+                           QVector3D * bone )
+              {
+                  SceneContent content;
+                  content.figures.push_back( f );
+                  figures.pose( content, 0.0 );
+                  *bone = nodeAt2( figures, f, 0.0, "Head" );
+                  return ( content.figure_heads.size() == 1 && content.figure_heads[0].player == f.player
+                           ? content.figure_heads[0].center
+                           : QVector3D( 0.0f, -100.0f, 0.0f ) );
+              };
+          //! the field angle of a vector across
+          auto across = []( const QVector3D & v ) { return std::atan2( v.z(), v.x() ) * 180.0f / float( M_PI ); };
+
+          // each figure's, the body's center moved with its head bone
+          const FigureInstance f = figureAt( 3, 10.0f, -5.0f, 30.0f ); // 2.22 m
+          SceneContent content;
+          content.figures.push_back( f );
+          content.figures.push_back( figureAt( 7, 0.0f, 0.0f, 0.0f ) );
+          M_figures.pose( content, 0.0 );
+          QCOMPARE( content.figure_heads.size(), std::size_t( 2 ) );
+          QCOMPARE( content.figure_heads[0].player, 3 );
+          QCOMPARE( content.figure_heads[1].player, 7 );
+          QVector3D local;
+          QVERIFY( ! M_figures.headCenterOf( 1, &local ) ); // no such body
+          QVERIFY( M_figures.headCenterOf( 0, &local ) );
+          std::vector< QMatrix4x4 > world;
+          M_figures.worldNodes( f, 0.0, world );
+          const QMatrix4x4 & head = world[M_figures.model().nodeIndex( "Head" )];
+          const QVector3D center = content.figure_heads[0].center;
+          QVERIFY( ( head.map( local ) - center ).length() < 1.0e-4f );
+
+          // in the head drawn: above the bone, below the top, a little ahead
+          const float rad = f.body * float( M_PI ) / 180.0f;
+          const QVector3D ahead( std::cos( rad ), 0.0f, std::sin( rad ) );
+          const QVector3D d = center - head.column( 3 ).toVector3D();
+          QVERIFY2( d.y() > 0.1f && d.y() < 0.2f, qPrintable( QString::number( d.y() ) ) );
+          QVERIFY2( f.height - center.y() > 0.15f && f.height - center.y() < 0.3f, qPrintable( QString::number( center.y() ) ) );
+          QVERIFY2( std::hypot( d.x(), d.z() ) < 0.06f, qPrintable( QString::number( std::hypot( d.x(), d.z() ) ) ) );
+          QVERIFY2( QVector3D::dotProduct( d, ahead ) > 0.01f, qPrintable( QString::number( QVector3D::dotProduct( d, ahead ) ) ) );
+
+          // the neck turned: the center turns about the bone as far
+          FigureInstance turned = f;
+          turned.actions.neck = 60.0f;
+          QVector3D bone;
+          const QVector3D d_turned = posed( M_figures, turned, &bone ) - bone;
+          QVERIFY2( std::fabs( angleBetween( across( d_turned ), across( d ) ) - 60.0f ) < 10.0f,
+                    qPrintable( QString::number( angleBetween( across( d_turned ), across( d ) ) ) ) );
+
+          // leaning forward as it speeds up: the center goes ahead with the
+          // head, not straight above the player
+          FigureInstance lean = f;
+          lean.motion.ax = 20.0f * std::cos( rad );
+          lean.motion.ay = 20.0f * std::sin( rad );
+          const QVector3D leaning = posed( M_figures, lean, &bone );
+          const QVector3D from_player = leaning - QVector3D( f.x, leaning.y(), f.y );
+          QVERIFY2( QVector3D::dotProduct( from_player, ahead ) > 0.2f,
+                    qPrintable( QString::number( QVector3D::dotProduct( from_player, ahead ) ) ) );
+          QVERIFY( ( leaning - bone ).length() < 0.25f );
+
+          // the human bodies: in their heads too
+          Figures3D human;
+          QVERIFY2( human.setPack( *FigurePacks::builtin( "human" ) ), qPrintable( human.error() ) );
+          for ( int body = 0; body < 2; ++body )
+          {
+              FigureInstance h = figureAt( 3, 0.0f, 0.0f, 0.0f, 1.85f ); // facing +x
+              h.look.body = body;
+              const QVector3D c = posed( human, h, &bone );
+              const QVector3D e = c - bone;
+              const QString where = QString( "body %1: %2 %3 %4" ).arg( body ).arg( e.x() ).arg( e.y() ).arg( e.z() );
+              QVERIFY2( e.y() > 0.05f && e.y() < 0.15f, qPrintable( where ) );
+              QVERIFY2( h.height - c.y() > 0.12f && h.height - c.y() < 0.3f, qPrintable( where ) );
+              QVERIFY2( std::hypot( e.x(), e.z() ) < 0.06f, qPrintable( where ) );
+              QVERIFY2( e.x() > 0.01f, qPrintable( where ) );
+          }
+
+          // the woman's long hair (Hair_Long), if it were counted, would pull
+          // the center back: it is left out
+          QVector3D without, with_hair;
+          QVERIFY( human.headCenterOf( 1, &without ) );
+          QVERIFY( Figures3D::headCenter( human.model( 1 ), human.rig( 1 ), FigureBodySpec(), &with_hair ) );
+          FigureInstance woman = figureAt( 3, 0.0f, 0.0f, 0.0f, 1.85f );
+          woman.look.body = 1;
+          human.worldNodes( woman, 0.0, world );
+          const QMatrix4x4 & woman_head = world[human.model( 1 ).nodeIndex( "Head" )];
+          const float back = woman_head.map( without ).x() - woman_head.map( with_hair ).x();
+          QVERIFY2( back > 0.01f, qPrintable( QString::number( back ) ) );
       }
 
     /*!

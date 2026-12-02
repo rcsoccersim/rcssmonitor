@@ -129,7 +129,9 @@ void addViewAreas( SceneContent & content,
 /*!
   \brief the overlays that the Show tab asks for, as the 2D view
   (PlayerPainter, BallPainter) with the calculations of OverlayMath:
-  - the focus point of the selected player (a line to it and a circle)
+  - the focus point of the selected player (a line to it from the center
+    of its head drawn, a figure's as posed in content.figure_heads, and a
+    circle), and with show_all_focus_points the other players'
   - the catch areas of the goalies (the catchable circle, and dotted the
     largest and smallest by the stretch)
   - the tackle area turned with the body, when a tackle or a foul may

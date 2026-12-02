@@ -247,6 +247,9 @@ public:
     static constexpr float DIVE_FROM = 0.8f;
     static constexpr float DIVE_FULL = 1.2f;
 
+    //! a vertex that the head bone moves with this weight or more is of the head (headCenter())
+    static constexpr float HEAD_WEIGHT = 0.5f;
+
     //! the legs lag behind the body direction by at most this much (degree): the hips turned back, the chest keeping the body direction
     static constexpr float TURN_TWIST_MAX = 45.0f;
     //! the legs turning this fast (degree/s) step fully
@@ -293,6 +296,31 @@ public:
       (longer for longer legs), so that its feet do not slide
     */
     float bodyStride( const int body = 0 ) const;
+
+    /*!
+      \brief the center of the head of a body, in its head bone's space,
+      where the line to a figure's focus point starts
+      (docs/plan/2026-12-02-00_focus-line-head.md 4.1, S1, S2, S7): the
+      center of the box around the vertices that the head bone
+      (HumanBone::Head) moves with HEAD_WEIGHT or more, put in the bone's
+      space by its inverse bind matrix, as the skin does. The head bone is
+      at the base of the neck, with no bone at the center of the head; kept
+      in the bone's space, the point turns and moves with it in any pose.
+      The hairstyles and the extras (a beard) are left out, as a body has
+      them all and a long hairstyle would move the center.
+      \param model the body's model
+      \param rig its roles
+      \param spec the body as its pack tells (its hairstyles and extras)
+      \param center the center, in the head bone's space
+      \return false without the head's role or a vertex of the head
+    */
+    static bool headCenter( const GltfModel & model,
+                            const HumanoidRig & rig,
+                            const FigureBodySpec & spec,
+                            QVector3D * center );
+    //! the center of the head of a body in its head bone's space (headCenter()); false if it has none
+    bool headCenterOf( const int body,
+                       QVector3D * center ) const;
 
     //! the materials of a body in each figure's color
     QStringList jerseyMaterials( const int body = 0 ) const;
@@ -520,7 +548,9 @@ public:
 
     /*!
       \brief the skin matrices of the figures of a content, into
-      content.figure_joints (in the order of content.figures)
+      content.figure_joints (in the order of content.figures), and the
+      centers of their heads as posed into content.figure_heads, of the
+      bodies that have one (headCenter())
       \param content the figures (SceneBuilder::addShow(), with their motions)
       \param time the game's time (s), with the fraction to the next frame
     */

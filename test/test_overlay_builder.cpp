@@ -345,6 +345,39 @@ private slots:
               QVERIFY( high );
           }
 
+          // a figure: from the center of its head as posed (Figures3D::pose()),
+          // not from above the player; another figure's head is not used
+          // (docs/plan/2026-12-02-00_focus-line-head.md 4.1, S5)
+          {
+              SceneContent figure;
+              figure.picks.push_back( PlayerPick{ rcss::rcg::LEFT, 1, 0.0f, 0.0f, 0.3f, 1.6f, 1.85f, true } );
+              const QVector3D head( 0.3f, 1.9f, 0.05f ); // leaning forward
+              figure.figure_heads.push_back( FigureHead{ 5, QVector3D( 9.0f, 1.9f, 9.0f ) } );
+              figure.figure_heads.push_back( FigureHead{ 0, head } );
+              opt.toggleShowFocusPoint();
+              opt.setSelectedNumber( rcss::rcg::LEFT, 1 );
+              OverlayBuilder::addOverlays( figure, show, M_holder, opt );
+              opt.toggleShowFocusPoint();
+              int from_head = 0;
+              int from_elsewhere = 0;
+              for ( size_t i = 0; i + 1 < figure.lines.size(); i += 2 )
+              {
+                  if ( figure.lines[i].position.y() < 1.0f ) continue; // on the ground
+                  if ( figure.lines[i].position == head
+                       && near( field( figure.lines[i + 1] ), QPointF( 5, 0 ) )
+                       && figure.lines[i + 1].position.y() == OverlayBuilder::LINE_Y )
+                  {
+                      ++from_head;
+                  }
+                  else
+                  {
+                      ++from_elsewhere;
+                  }
+              }
+              QCOMPARE( from_head, 1 );
+              QCOMPARE( from_elsewhere, 0 );
+          }
+
           // the lines of the same noise, fainter outward, on their ellipses within the view
           std::vector< size_t > noise( std::size( FocusLook::NOISE_OPACITY ), 0 );
           size_t solid = 0;

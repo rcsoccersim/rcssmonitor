@@ -15,7 +15,7 @@
 
 | Phase | 内容 | 実装の記録 | Issue |
 |---|---|---|---|
-| 1 | 描いた人型の頭の中心から線を引く (§4.1。D1、S1〜S6) | — | https://github.com/rcsoccersim/rcssmonitor/issues/84 |
+| 1 | 描いた人型の頭の中心から線を引く (§4.1。D1、S1〜S7) | 4.1.2 (2026-12-02) | https://github.com/rcsoccersim/rcssmonitor/issues/84 |
 
 ## 1. 目的と方針
 
@@ -52,10 +52,11 @@
 |---|---|---|
 | S1 | 頭の中心は、頭の骨の空間での、頭の骨の重みが 0.5 以上の頂点を囲む箱の中心とする (Web 版の `boneBox()` と同じ基準)。体を読むとき (`Figures3D::loadBody()`) に一度だけ求める | 頭の骨は首の付け根にあり、頭の中心を指す骨はない。骨の空間で持てば、首の回転、体の傾き、クリップの動きに骨とともについていく。重みの基準は首との境目の頂点を除くため |
 | S2 | 髪型とひげの素材 (`FigureBodySpec::bitOf()` が 0 でないもの) の頂点は除く | Human の体はすべての髪型を重ねて持つ。長い髪 (`Hair_Long`) やまとめ髪 (`Hair_Buns`) が箱を後ろや下へ広げ、頭の中心がずれる。描く髪型によって中心が変わらないようにする。マネキンには髪がないので、Web 版では要らなかった |
-| S3 | 頂点は `SkinVertex::rest` (休みの姿勢でのモデルの空間の位置。`GltfModel::computeRest()`) を、休みの姿勢の頭の節の行列 (`GltfModel::globals( rest )`) の逆で、頭の骨の空間に移す | `rest` はスキンを当てた後の位置で、量子化された頂点や、複数のスキンを合わせたモデルでも同じ空間になる。頭の骨の重みが 1 に近い頂点は、骨の空間では姿勢によらない |
+| S3 | 頂点は `SkinVertex::rest` (休みの姿勢でのモデルの空間の位置。`GltfModel::computeRest()`) を、休みの姿勢の頭の節の行列 (`GltfModel::globals( rest )`) の逆で、頭の骨の空間に移す。→ Phase 1 の実装で S7 に改めた | `rest` はスキンを当てた後の位置で、量子化された頂点や、複数のスキンを合わせたモデルでも同じ空間になる。頭の骨の重みが 1 に近い頂点は、骨の空間では姿勢によらない |
 | S4 | 描くたびの頭の中心は `Figures3D::pose()` で求め、`SceneContent::figure_heads` に、選手の添字と世界の位置の組で入れる。頭の中心が求まらない体の人型は入れない | ポーズはオーバーレイの前に決まっている (§2)。`OverlayBuilder` は `Figures3D` を知らずに、`SceneContent` だけを読めば済む。添字の組にすれば、求まらない体を表す特別な値が要らない |
 | S5 | `figure_heads` にない選手 (円柱の選手、向きのわからない選手、頭の中心が求まらない体の人型) は、今までどおり `picks` の `head_height` の高さの選手の真上から引く | 円柱では、それが頭の球の中心で正しい。頭にメッシュのない自作のパックでも線は出る |
 | S6 | ChangeLog と NEWS は変えない | 3D 表示と今のフォーカス点の描き方は、まだ出していない 20.0.0 の機能で、その中の不具合の修正のため |
+| S7 | (S3 を改めた。Phase 1 の実装中) 頂点は、その頂点の頭の関節 (重みが最も大きいもの) の逆バインド行列で、頭の骨の空間に移す (スキンの式 `global × inverse_bind × position` の、頭の骨の分) | スキンの式そのままなので、`rest` を後から変える処理 (`restAs()`、`settleCapture()` など) や `computeRest()` の呼び忘れに左右されない。Web 版の `boneBox()` (逆バインド行列 × バインド行列) と同じ。休みの姿勢がバインドの姿勢なら、S3 と同じ点になる |
 
 ## 4. 設計
 
@@ -63,12 +64,12 @@
 
 #### 4.1.1 設計
 
-**頭の骨の空間での頭の中心 (S1〜S3)** — `src/view3d/figures_3d.h`、`figures_3d.cpp`
+**頭の骨の空間での頭の中心 (S1、S2、S7)** — `src/view3d/figures_3d.h`、`figures_3d.cpp`
 
 - 静的な関数 `Figures3D::headCenter( model, rig, spec, &center )` を足す。テストから呼べるよう公開する。
   1. 頭の節 `rig.node( HumanBone::Head )` を求める。なければ求まらない。
   2. 頭の節を `joint_nodes` に持つ関節をすべて集める (スキンを合わせたモデルでは、1 つの節が複数の関節になり得る)。
-  3. 素材が髪型とひげでない (`spec.bitOf( material ) == 0`) 部分 (`primitives`) の三角形の頂点について、2 の関節の重みの和が 0.5 以上なら、`rest` を頭の節の休みの姿勢の行列の逆で移し、箱を広げる。
+  3. 素材が髪型とひげでない (`spec.bitOf( material ) == 0`) 部分 (`primitives`) の三角形の頂点について、2 の関節の重みの和が 0.5 以上なら、頂点の位置をその関節 (重みが最も大きいもの) の逆バインド行列で移し、箱を広げる (S7。計画の時点では S3 の `rest` と休みの姿勢の行列の逆)。
   4. 頂点がなければ求まらない。あれば箱の中心を返す。
 - `Figures3D::Body` に、頭の中心 (頭の骨の空間) と、求まったかを持たせ、`loadBody()` の終わりで求める。
 - テストのために、体の頭の中心を読む公開の関数 (例: `headCenterOf( body, &center )`) を足す。
@@ -83,9 +84,32 @@
 - `add_focus_point()` に選手の添字を渡し、`content.figure_heads` にその選手があれば、そこを線の始点にする。なければ今までどおり。
 - `add_focus_point()` の「the line of sight, from the eyes …」のコメントと、`overlay_builder.h` の `addOverlays()` の説明 (the focus point …) に、人型では描いた頭の中心から引くことを書く。
 
-#### 4.1.2 実装
+#### 4.1.2 実装 (2026-12-02)
 
-(実装と同じコミットで書く)
+- `Figures3D::headCenter( model, rig, spec, &center )` (静的、公開) を足した。頭の節を持つ関節を集め、髪型とひげでない部分の頂点のうち、頭の関節の重みの和が `HEAD_WEIGHT` (0.5) 以上のものを、重みが最も大きい頭の関節の逆バインド行列で頭の骨の空間に移し、箱の中心を返す (S1、S2、S7)。
+- `Figures3D::Body` に `head_center` と `has_head_center` を足し、`loadBody()` の終わりで求める。`Figures3D::headCenterOf( body, &center )` (公開) で読める。
+- `SceneContent` に `FigureHead { player, center }` と `figure_heads` を足した。`clear()` と `Figures3D::pose()` の初めで空にする。
+- `Figures3D::pose()`: 頭の中心が求まった体の人型について、`globals()` の頭の節の行列と `modelMatrix()` で頭の中心を世界へ移し、`figure_heads` に入れる (S4)。`modelMatrix()` は 1 度だけ求め、スキンの行列と頭の中心で共に使う。
+- `OverlayBuilder` の `add_focus_point()` に選手の添字を渡し、`figure_heads` にその選手があれば、そこから線を引く (S5)。コメントと `overlay_builder.h` の `addOverlays()` の説明を直した (全員のフォーカス点の設定のことも書き足した)。
+- 計画から決めたこと: 頂点を頭の骨の空間に移すのを、`rest` と休みの姿勢の行列 (S3) から、逆バインド行列に改めた (S7)。
+- 測った頭の中心 (休みの姿勢、待機のクリップの 0 秒):
+
+  | 体 (身長) | 頭の骨から上へ | 頭の骨から水平に | 頭の頂から下へ | 選手の真上からのずれ |
+  |---|---|---|---|---|
+  | マネキン (2.22 m)、立つ | 0.146 m | 0.026 m (前へ 0.025 m) | 0.226 m | 0.044 m |
+  | マネキン、首を 60° | 0.146 m | 0.026 m | 0.226 m | 0.077 m |
+  | マネキン、加速して前に傾く | 0.141 m | 0.047 m | 0.253 m | 0.330 m |
+  | Human の男性 (1.85 m) | 0.089 m | 0.039 m | 0.192 m | 0.038 m |
+  | Human の女性 (1.85 m) | 0.103 m | 0.031 m | 0.178 m | 0.034 m |
+
+  - 前の始点 (選手の真上) は、立っていても 4 cm ほど、前に傾くと 33 cm ずれていた。
+  - 女性の体で髪型を除かないと、頭の骨の空間で中心が 2.4 cm 後ろ、1.4 cm 下にずれる (S2 の効果)。
+- テストは §6 のとおり。
+- 確かめたこと (2026-12-02):
+  - Qt6 (Debug) と Qt5 (Release) のビルドで、82 のテストのうち 77 が通った。OpenGL を使う 5 つ (export_batch、export_dialog、scene_3d、view_3d_renderer、offscreen_view_3d) は、サンドボックスに OpenGL がないためスキップした。どちらのビルドも警告は 0。
+  - 直したところを 4 通りに壊すと、足したテストが失敗した (オーバーレイが `figure_heads` を見ない、髪型を数える、頭の骨の原点を使う、選手の真上に置く)。
+  - ユーザがサンドボックスの外で `./cmake-helper.sh test qt5` と `qt6` を動かし、82 のテストがすべて通った。OpenGL を使う 5 つもスキップされずに通った (テストのログ `Testing/Temporary/LastTest.log` で、5 つとも skipped が 0 であることを確かめた)。
+  - ユーザが画面で、注視点の線が人型の頭の中心から出ることを確かめた。
 
 ## 5. Phase
 
@@ -100,16 +124,17 @@
   - 首を回す (`FigureActions::neck`) と、頭の中心も頭の節のまわりを回る (水平のずれの向きが変わる)。
   - Human の体で、髪型とひげを除いた頭の中心が、除かずに求めた中心より後ろに寄らない (長い髪の影響がない)。
   - `pose()` が、人型ごとに `figure_heads` を入れ、その点が `worldNodes()` の頭の節の行列で移した頭の中心と同じ。
+  - (実装で足した) 加速して前に傾くと、頭の中心は頭とともに選手より前へ出る (選手の真上ではない)。人型のないとき、`figure_heads` は空 (`pose()`)。
 - `test_overlay_builder`
   - `figure_heads` に選んだ選手があると、線がその点から出る。ほかの選手の点は使わない。
   - `figure_heads` にない選手は今までどおり (`focusPoint()` の既存の確かめはそのまま通る)。
-- 実際の動作: 手元の rcg で、マネキンと Human のパック、寄りのカメラで注視点を出した 3D の画像を、直す前と後で出し、線が頭の中心から出ることを見る。
+- 実際の動作: 手元の rcg で、マネキンと Human のパック、寄りのカメラで注視点を出した 3D の画像を、直す前と後で出し、線が頭の中心から出ることを見る。サンドボックスには OpenGL がないので、ユーザがサンドボックスの外で確かめる (CLAUDE.md。2026-12-02 に決めた)。
 
 ## 7. 変更するファイル (見込み)
 
 | ファイル | 変更 |
 |---|---|
-| `src/view3d/figures_3d.h`、`src/view3d/figures_3d.cpp` | 頭の中心を求める (S1〜S3)、`pose()` で世界へ移す (S4) |
+| `src/view3d/figures_3d.h`、`src/view3d/figures_3d.cpp` | 頭の中心を求める (S1、S2、S7)、`pose()` で世界へ移す (S4) |
 | `src/view3d/scene_content.h` | `FigureHead`、`figure_heads` |
 | `src/view3d/overlay_builder.h`、`src/view3d/overlay_builder.cpp` | 線の始点 (S5)、説明 |
 | `test/test_figures_3d.cpp`、`test/test_overlay_builder.cpp` | §6 |
@@ -133,3 +158,12 @@
 - ユーザが計画書と Issue の案を確認した。ユーザが develop (e6f18dd) から `fix/focus-line-head` を作った。
 - 計画 ID を MON-02 とし、計画 Issue https://github.com/rcsoccersim/rcssmonitor/issues/83 と、Phase 1 のサブ Issue https://github.com/rcsoccersim/rcssmonitor/issues/84 を作った。
 - この後: ユーザの確認を受けて Phase 1 を始める。
+
+### 2026-12-02: Phase 1 の開始と実装
+
+- 作業環境が変わり、サンドボックスの中で OpenGL が使えなくなった (GPU の装置が見えず、X と Wayland のソケットにもつなげない。Xvfb も `/tmp` にロックファイルを作れず動かない)。ユーザが、OpenGL を使う 5 つのテストと 3D の画像はユーザがサンドボックスの外で確かめることにし、CLAUDE.md に書いた。
+- ユーザの指示で Phase 1 を始めた。
+- 頂点を頭の骨の空間に移すのを、逆バインド行列にした (S7。S3 を改めた)。
+- 4.1.2 のとおり実装した。テスト、ビルド、測った頭の中心も 4.1.2 に書いた。
+- ユーザがサンドボックスの外で、OpenGL を使うテストを含むすべてのテストを Qt5 と Qt6 で動かし、画面で動作を確かめた (4.1.2)。
+- この後: コミットとプッシュの後に CI を確かめ、https://github.com/rcsoccersim/rcssmonitor/issues/84 に記録する。ユーザが Phase 1 の完了を確認したら、取り込みに進む。
