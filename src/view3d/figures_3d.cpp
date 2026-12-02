@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <limits>
 
 namespace {
 
@@ -301,6 +302,9 @@ struct Figures3D::Body {
     //! a gait cycle of the body is this many times the motion's for the same height (longer legs: longer strides)
     float stride = 1.0f;
     FigureUniform::Cuts cuts; //!< where the uniform ends
+    //! the center of the head in the head bone's space (headCenter()), if has_head_center
+    QVector3D head_center;
+    bool has_head_center = false;
 };
 
 /*!
@@ -779,6 +783,9 @@ Figures3D::loadBody( const FigureBodySpec & spec,
         }
         FigureUniform::paintScalp( body->model, spec.uniform, hairs, &body->cuts );
     }
+
+    // where the line to the focus point starts: the center of the head
+    body->has_head_center = headCenter( body->model, rig, spec, &body->head_center );
     return body;
 }
 
@@ -925,6 +932,83 @@ float
 Figures3D::bodyStride( const int body ) const
 {
     return ( body >= 0 && body < bodyCount() ? M_pack->bodies[body]->stride : 1.0f );
+}
+
+/*-------------------------------------------------------------------*/
+bool
+Figures3D::headCenter( const GltfModel & model,
+                       const HumanoidRig & rig,
+                       const FigureBodySpec & spec,
+                       QVector3D * center )
+{
+    const int head = rig.node( HumanBone::Head );
+    if ( head < 0 ) return false;
+
+    // the joints of the head's node: in a model of skins joined, one node
+    // may be several joints, each with its own inverse bind matrix
+    std::vector< bool > of_head( model.joint_nodes.size(), false );
+    for ( std::size_t j = 0; j < model.joint_nodes.size(); ++j )
+    {
+        of_head[j] = ( model.joint_nodes[j] == head && j < model.inverse_bind.size() );
+    }
+
+    // the vertices of the parts that every figure wears (not a hairstyle
+    // or an extra), each once
+    std::vector< bool > seen( model.vertices.size(), false );
+    const float big = std::numeric_limits< float >::max();
+    QVector3D low( big, big, big );
+    QVector3D high( -big, -big, -big );
+    bool found = false;
+    for ( const SkinPrimitive & part : model.primitives )
+    {
+        if ( spec.bitOf( part.material ) != 0 ) continue;
+        const std::size_t first = static_cast< std::size_t >( std::max( 0, part.first_index ) );
+        const std::size_t last = std::min( model.indices.size(),
+                                           first + static_cast< std::size_t >( std::max( 0, part.index_count ) ) );
+        for ( std::size_t i = first; i < last; ++i )
+        {
+            const std::uint32_t v = model.indices[i];
+            if ( v >= model.vertices.size() || seen[v] ) continue;
+            seen[v] = true;
+
+            // the weight of the head, and its joint of the most weight
+            const SkinVertex & s = model.vertices[v];
+            float weight = 0.0f;
+            int joint = -1;
+            float most = 0.0f;
+            for ( int k = 0; k < 4; ++k )
+            {
+                const int j = s.joints[k];
+                if ( j >= static_cast< int >( of_head.size() ) || ! of_head[j] ) continue;
+                weight += s.weights[k];
+                if ( joint < 0 || s.weights[k] > most )
+                {
+                    joint = j;
+                    most = s.weights[k];
+                }
+            }
+            if ( weight < HEAD_WEIGHT ) continue;
+
+            // in the bone's space, as the skin puts it (global * inverse_bind * position)
+            const QVector3D at = model.inverse_bind[joint].map( QVector3D( s.position[0], s.position[1], s.position[2] ) );
+            low = QVector3D( std::min( low.x(), at.x() ), std::min( low.y(), at.y() ), std::min( low.z(), at.z() ) );
+            high = QVector3D( std::max( high.x(), at.x() ), std::max( high.y(), at.y() ), std::max( high.z(), at.z() ) );
+            found = true;
+        }
+    }
+    if ( ! found ) return false;
+    *center = ( low + high ) * 0.5f;
+    return true;
+}
+
+/*-------------------------------------------------------------------*/
+bool
+Figures3D::headCenterOf( const int body,
+                         QVector3D * center ) const
+{
+    if ( body < 0 || body >= bodyCount() || ! M_pack->bodies[body]->has_head_center ) return false;
+    *center = M_pack->bodies[body]->head_center;
+    return true;
 }
 
 /*-------------------------------------------------------------------*/
@@ -2127,6 +2211,7 @@ Figures3D::pose( SceneContent & content,
 {
     content.figure_joints.clear();
     content.figure_bodies.clear();
+    content.figure_heads.clear();
     if ( bodyCount() == 0 ) return;
 
     // each figure's joints after the one before's (the bodies of one skeleton: as many joints)
@@ -2138,13 +2223,25 @@ Figures3D::pose( SceneContent & content,
     content.figure_joints.resize( offset );
     offset = 0;
     std::vector< NodeTransform > local;
+    std::vector< QMatrix4x4 > global;
     for ( const FigureInstance & figure : content.figures )
     {
         const int body = bodyOf( figure );
         const GltfModel & m = model( body );
         localPose( figure, time, local );
-        m.skin( local, modelMatrix( m, figure ), &content.figure_joints[offset] );
+        const QMatrix4x4 place = modelMatrix( m, figure );
+        m.skin( local, place, &content.figure_joints[offset] );
         offset += static_cast< std::size_t >( m.jointCount() ) * 16;
         content.figure_bodies.push_back( body );
+
+        // the center of the head, turned and moved with the head bone
+        // (docs/plan/2026-12-02-00_focus-line-head.md 4.1, S4)
+        const Body & b = bodyFor( figure );
+        if ( b.has_head_center )
+        {
+            m.globals( local, global );
+            const QVector3D center = ( place * global[b.rig.node( HumanBone::Head )] ).map( b.head_center );
+            content.figure_heads.push_back( FigureHead{ figure.player, center } );
+        }
     }
 }

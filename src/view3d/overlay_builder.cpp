@@ -309,10 +309,11 @@ add_ticks( std::vector< ColorVertex3D > & list,
   the focus point of a player (OverlayMath::FocusLook): the selected
   player's with the soft spot, the lines of the same noise, the line from
   the eyes and the reticle; another player's a smaller reticle in its team
-  color
+  color. index is the player's in the show.
 */
 void
 add_focus_point( SceneContent & content,
+                 const int index,
                  const rcss::rcg::PlayerT & player,
                  const rcss::rcg::PlayerTypeT & type,
                  const Vector2D & focus,
@@ -357,8 +358,11 @@ add_focus_point( SceneContent & content,
         }
     }
 
-    // the line of sight, from the eyes (the center of the head, as
-    // SceneBuilder::addShow() put the player) down to the focus point
+    // the line of sight, from the eyes down to the focus point: the center
+    // of the head drawn. A figure's as posed (Figures3D::pose(); the head
+    // is not straight above the player: docs/plan/2026-12-02-00_focus-line-head.md
+    // 4.1, S5), else above the player as SceneBuilder::addShow() put it (the
+    // center of a cylinder's head)
     {
         const QVector4D c = rgba( color );
         float head = SceneBuilder::HEAD_HEIGHT;
@@ -366,7 +370,11 @@ add_focus_point( SceneContent & content,
         {
             if ( pick.side == player.side() && pick.unum == player.unum_ ) head = pick.head_height;
         }
-        const QVector3D eye( float( pos.x ), head, float( pos.y ) );
+        QVector3D eye( float( pos.x ), head, float( pos.y ) );
+        for ( const FigureHead & figure : content.figure_heads )
+        {
+            if ( figure.player == index ) eye = figure.center;
+        }
         const QVector3D at = on_ground( point_of( focus ), OverlayBuilder::LINE_Y );
         content.lines.push_back( ColorVertex3D{ eye, c, 0.0f } );
         content.lines.push_back( ColorVertex3D{ at, c, ( at - eye ).length() } );
@@ -412,7 +420,7 @@ addOverlays( SceneContent & content,
                  && p.hasNeck() && p.hasView()
                  && OverlayMath::focusPoint( p, &focus ) )
             {
-                add_focus_point( content, p, type, focus, selected, opt );
+                add_focus_point( content, i, p, type, focus, selected, opt );
             }
 
             // the catch areas of a goalie, as clear as it is known to be one

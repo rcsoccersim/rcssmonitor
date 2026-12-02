@@ -4,7 +4,7 @@
 |---|---|
 | For | The developers and the maintainers of rcssmonitor |
 | Created | 2026-11-25 |
-| Last updated | 2026-11-25 |
+| Last updated | 2026-12-02 |
 | Japanese version | [todo.md](todo.md) (same content) |
 | Distribution | This document is not in the distribution (tarball) (`docs/dev` in `.gitattributes`) |
 
@@ -54,6 +54,7 @@ The list of the work not done yet in the whole of rcssmonitor, gathered from wha
 | T13 | Reviewing drawing features of little value (the realistic grass; having both the detailed and the simple shadows), to have less drawing code of our own | out of scope of the 3D view (the conclusion of the study of Qt Quick 3D) | Medium | Undecided: decide what to drop |
 | T14 | Motion matching of the human figures | out of scope of the 3D view | — | Put off: it relies on the poses before, against the principle that a pose is decided from the frames of the log only (§5.2 of the 3D plan) |
 | T15 | Porting to Qt Quick 3D | out of scope of the 3D view | — | Put off: the code saved is small, and the port needs work and gives up either the look or the speed. To check it, a small prototype on 2 points (22 figures moved without a shader of our own; the colors of the uniforms) |
+| T18 | Larger steps, seats and people of the stands: the web version made them twice as large as rcssmonitor's, in 8 rows instead of 16 (rcssmonitor's crowd is drawn within steps 0.42 m high, about half the real size, too small beside the figures drawn 1.85 m tall). The scale for rcssmonitor is decided by comparing screenshots too | [out of scope of the focus line plan](../plan/2026-12-02-00_focus-line-head_en.md) (D2), U28 of [the web version's plan](https://github.com/hidehisaakiyama/rcssmonitor-web/blob/develop/docs/plan/2026-12-02-00_desktop-port.md) | Medium | Not started. A plan is written after the focus line plan is merged |
 
 ### 1.4 Tidying the code
 

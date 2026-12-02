@@ -177,6 +177,17 @@ struct FigureInstance {
 };
 
 /*!
+  \struct FigureHead
+  \brief the center of the head of a figure as posed (Figures3D::pose()),
+  where the line to its focus point starts
+  (docs/plan/2026-12-02-00_focus-line-head.md 4.1, S4)
+*/
+struct FigureHead {
+    int player; //!< its index in the show (0 to 21)
+    QVector3D center; //!< in the world (m)
+};
+
+/*!
   \struct SceneContent
   \brief what the 3D view draws in a frame, by the shape (Scene3D draws each
   list with one instanced draw call). The shapes have unit sizes, and the
@@ -195,6 +206,7 @@ struct SceneContent {
     std::vector< FigureInstance > figures; //!< the players drawn as human figures (in place of a cylinder and a sphere)
     std::vector< float > figure_joints; //!< the skin matrices of the figures, in their order (Figures3D::pose(); 16 floats a joint)
     std::vector< int > figure_bodies; //!< the body drawn of each figure (Figures3D::pose(): an index of Figures3D's bodies)
+    std::vector< FigureHead > figure_heads; //!< the centers of the figures' heads as posed, of the bodies that have one (Figures3D::pose())
 
     //! the sky dome and the haze over the ground beyond (Scenery3D): the option sky_3d
     bool sky = false;
@@ -253,6 +265,7 @@ struct SceneContent {
           figures.clear();
           figure_joints.clear();
           figure_bodies.clear();
+          figure_heads.clear();
           sky = false;
           realistic_grass = false;
           stands = false;
