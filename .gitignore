@@ -8,7 +8,48 @@
 # made by the autotools build in the source tree
 /compile
 /src/rcssmonitor
+/aclocal.m4
+/autom4te.cache/
+/config.guess
+/config.sub
+/configure
+/depcomp
+/install-sh
+/ltmain.sh
+/missing
+/m4/libtool.m4
+/m4/lt*.m4
+/config.h
+/config.h.in
+/config.log
+/config.status
+/libtool
+/stamp-h1
+/rcssmonitor.desktop
+/src/moc_*.cpp
+/src/qrc_*.cpp
+Makefile
+Makefile.in
+.deps/
+.libs/
+*.lo
+*.la
+*~
 
 # the files of Claude Code, kept by each developer
 /.claude/
 /CLAUDE.md
+# its working files (scripts, images, logs)
+/.tmp/
+# the placeholders that its sandbox puts in the working tree while it runs
+/.bashrc
+/.bash_profile
+/.zshrc
+/.zprofile
+/.profile
+/.gitconfig
+/.ripgreprc
+/.gitmodules
+/.idea
+/.mcp.json
+/.vscode
