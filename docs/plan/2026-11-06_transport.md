@@ -7,7 +7,7 @@
 | Target | rcssmonitor master (ae7668a, 19.0.1) |
 | Branch | `feature/support-tcp-ws` (from develop 01f880a) |
 | Status | Done. Merged into develop by PR #68 (Merge Commit) (a6df084, 2026-11-18). The progress of each step is in the table of "Progress" below |
-| Japanese version | [2026-11-06_transport.md](2026-11-06_transport.md) (the same content) |
+| Japanese version | [2026-11-06_transport_ja.md](2026-11-06_transport_ja.md) (the same content) |
 | Server referred to | `rcssserver-19.x-asio/` (a working tree of the asio version of rcssserver 19.x) |
 
 ## Progress

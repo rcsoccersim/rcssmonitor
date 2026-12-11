@@ -6,7 +6,7 @@ EXTRA_DIST = \
 	README.md \
 	docs/build.md \
 	docs/icons.md \
-	docs/icons_en.md \
+	docs/icons_ja.md \
 	data/rcssmonitor.desktop.in \
 	CMakeLists.txt \
 	cmake-config.h.in \

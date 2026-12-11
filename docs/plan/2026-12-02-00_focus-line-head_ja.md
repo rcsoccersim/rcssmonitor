@@ -8,8 +8,8 @@
 | ブランチ | `fix/focus-line-head` (develop の e6f18dd から。ユーザが GitHub 上で作る) |
 | 計画 ID | MON-02 |
 | 計画 Issue | https://github.com/rcsoccersim/rcssmonitor/issues/83 |
-| 英語版 | [2026-12-02-00_focus-line-head_en.md](2026-12-02-00_focus-line-head_en.md) (内容は同じ) |
-| 関連 | 3D 表示の計画 [2026-11-11_3d-view.md](2026-11-11_3d-view.md) (2026-11-13 の区切り 5-5、フォーカス点の表示: 「3D では、選手からの線を目の高さ (頭の中心) から引く」)。Web 版の計画 https://github.com/hidehisaakiyama/rcssmonitor-web/blob/develop/docs/plan/2026-12-02-00_desktop-port.md の U31 (この不具合を見つけたところ) と U28 (観客席の大きさ)、§D の Issue https://github.com/hidehisaakiyama/rcssmonitor-web/issues/13 、Web 版の修正 https://github.com/hidehisaakiyama/rcssmonitor-web/commit/acee0eed8c4d89636b4f1b5bcf94099efec59962 |
+| 英語版 | [2026-12-02-00_focus-line-head.md](2026-12-02-00_focus-line-head.md) (内容は同じ) |
+| 関連 | 3D 表示の計画 [2026-11-11_3d-view_ja.md](2026-11-11_3d-view_ja.md) (2026-11-13 の区切り 5-5、フォーカス点の表示: 「3D では、選手からの線を目の高さ (頭の中心) から引く」)。Web 版の計画 https://github.com/hidehisaakiyama/rcssmonitor-web/blob/develop/docs/plan/2026-12-02-00_desktop-port.md の U31 (この不具合を見つけたところ) と U28 (観客席の大きさ)、§D の Issue https://github.com/hidehisaakiyama/rcssmonitor-web/issues/13 、Web 版の修正 https://github.com/hidehisaakiyama/rcssmonitor-web/commit/acee0eed8c4d89636b4f1b5bcf94099efec59962 |
 
 ## Phase と Issue
 

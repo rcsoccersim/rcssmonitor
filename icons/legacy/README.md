@@ -1,10 +1,10 @@
 # The old icons
 
-[日本語](README.md) | English
+[日本語](README_ja.md) | English
 
 The icons that rcssmonitor used until November 2026 are kept here as a record.
 They were replaced by the new icons (`icons/svg/`, `icons/app/`)
-(the plan `docs/plan/2026-11-22-01_icon-redesign_en.md`).
+(the plan `docs/plan/2026-11-22-01_icon-redesign.md`).
 
 The files in this directory are not used by the build and are not in the source tarball
 (`export-ignore` in `.gitattributes`; not in `EXTRA_DIST` of autotools either).

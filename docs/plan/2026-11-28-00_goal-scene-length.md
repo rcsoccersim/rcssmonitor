@@ -8,8 +8,8 @@
 | Branch | `fix/goal-scene-length` (from f2898ed of develop; the user creates it on GitHub) |
 | Plan ID | MON-01 |
 | Plan Issue | https://github.com/rcsoccersim/rcssmonitor/issues/77 |
-| Japanese version | [2026-11-28-00_goal-scene-length.md](2026-11-28-00_goal-scene-length.md) (same content) |
-| Related | The export plan [2026-11-22-03_frame-export_en.md](2026-11-22-03_frame-export_en.md) (§4.3 the timing model, §4.4 the ranges to export, D8, D10). The port of the export feature to soccerwindow2 (where this bug was found) |
+| Japanese version | [2026-11-28-00_goal-scene-length_ja.md](2026-11-28-00_goal-scene-length_ja.md) (same content) |
+| Related | The export plan [2026-11-22-03_frame-export.md](2026-11-22-03_frame-export.md) (§4.3 the timing model, §4.4 the ranges to export, D8, D10). The port of the export feature to soccerwindow2 (where this bug was found) |
 
 ## Phases and Issues
 

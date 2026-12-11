@@ -7,7 +7,7 @@
 | 対象 | rcssmonitor develop (a6df084, 19.0.1) |
 | ブランチ | `feature/cmake-helper` (develop から。ユーザが GitHub 上で作る) |
 | 状態 | 完了。PR #69 (Squash Merge) で develop に取り込んだ (c392514、2026-11-21)。進み具合は、次の「進み具合」の表 |
-| 英語版 | [2026-11-21_cmake-helper_en.md](2026-11-21_cmake-helper_en.md) (内容は同じ) |
+| 英語版 | [2026-11-21_cmake-helper.md](2026-11-21_cmake-helper.md) (内容は同じ) |
 | 関連 | 3D 表示の計画書 (`feature/3d-view` の `docs/plan/2026-11-11_3d-view.md`) の §14「2026-11-21」と Phase 10 |
 
 ## 進み具合

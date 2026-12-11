@@ -51,7 +51,7 @@
     same design as soccerwindow2's, and embedded as PNG images for the
     light and the dark color schemes (16 to 48 px, for HiDPI screens
     too). The application icon is a monitor showing the official
-    RoboCup logo. See docs/icons_en.md.
+    RoboCup logo. See docs/icons.md.
 
   * Improve the desktop entry: it is found by RoboCup, soccer and so
     on, its menu has Connect to the Server (--connect), and the window

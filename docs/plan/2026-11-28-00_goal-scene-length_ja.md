@@ -8,8 +8,8 @@
 | ブランチ | `fix/goal-scene-length` (develop の f2898ed から。ユーザが GitHub 上で作る) |
 | 計画 ID | MON-01 |
 | 計画 Issue | https://github.com/rcsoccersim/rcssmonitor/issues/77 |
-| 英語版 | [2026-11-28-00_goal-scene-length_en.md](2026-11-28-00_goal-scene-length_en.md) (内容は同じ) |
-| 関連 | 出力の計画 [2026-11-22-03_frame-export.md](2026-11-22-03_frame-export.md) (§4.3 時間の模型、§4.4 出力する範囲、D8、D10)。soccerwindow2 への出力の機能の移植 (この不具合を見つけたところ) |
+| 英語版 | [2026-11-28-00_goal-scene-length.md](2026-11-28-00_goal-scene-length.md) (内容は同じ) |
+| 関連 | 出力の計画 [2026-11-22-03_frame-export_ja.md](2026-11-22-03_frame-export_ja.md) (§4.3 時間の模型、§4.4 出力する範囲、D8、D10)。soccerwindow2 への出力の機能の移植 (この不具合を見つけたところ) |
 
 ## Phase と Issue
 

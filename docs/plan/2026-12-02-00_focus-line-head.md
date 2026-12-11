@@ -8,8 +8,8 @@
 | Branch | `fix/focus-line-head` (from e6f18dd of develop; the user creates it on GitHub) |
 | Plan ID | MON-02 |
 | Plan Issue | https://github.com/rcsoccersim/rcssmonitor/issues/83 |
-| Japanese version | [2026-12-02-00_focus-line-head.md](2026-12-02-00_focus-line-head.md) (same content) |
-| Related | The 3D view plan [2026-11-11_3d-view_en.md](2026-11-11_3d-view_en.md) (step 5-5 of 2026-11-13, the focus point: "in 3D, the line from the player starts at the eyes (the center of the head)"). The web version's plan https://github.com/hidehisaakiyama/rcssmonitor-web/blob/develop/docs/plan/2026-12-02-00_desktop-port.md, its U31 (where this bug was found) and U28 (the size of the stands), the Issue of its §D https://github.com/hidehisaakiyama/rcssmonitor-web/issues/13 , and the web version's fix https://github.com/hidehisaakiyama/rcssmonitor-web/commit/acee0eed8c4d89636b4f1b5bcf94099efec59962 |
+| Japanese version | [2026-12-02-00_focus-line-head_ja.md](2026-12-02-00_focus-line-head_ja.md) (same content) |
+| Related | The 3D view plan [2026-11-11_3d-view.md](2026-11-11_3d-view.md) (step 5-5 of 2026-11-13, the focus point: "in 3D, the line from the player starts at the eyes (the center of the head)"). The web version's plan https://github.com/hidehisaakiyama/rcssmonitor-web/blob/develop/docs/plan/2026-12-02-00_desktop-port.md, its U31 (where this bug was found) and U28 (the size of the stands), the Issue of its §D https://github.com/hidehisaakiyama/rcssmonitor-web/issues/13 , and the web version's fix https://github.com/hidehisaakiyama/rcssmonitor-web/commit/acee0eed8c4d89636b4f1b5bcf94099efec59962 |
 
 ## Phases and Issues
 

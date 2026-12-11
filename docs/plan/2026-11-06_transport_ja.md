@@ -7,7 +7,7 @@
 | 対象 | rcssmonitor master (ae7668a, 19.0.1) |
 | ブランチ | `feature/support-tcp-ws` (develop 01f880a から) |
 | 状態 | 完了。PR #68 (Merge Commit) で develop に取り込んだ (a6df084、2026-11-18)。段階ごとの進み具合は、次の「進み具合」の表 |
-| 英語版 | [2026-11-06_transport_en.md](2026-11-06_transport_en.md) (内容は同じ) |
+| 英語版 | [2026-11-06_transport.md](2026-11-06_transport.md) (内容は同じ) |
 | 参照したサーバ | `rcssserver-19.x-asio/` (asio 版 rcssserver 19.x の作業ツリー) |
 
 ## 進み具合
