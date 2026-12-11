@@ -1,10 +1,10 @@
 # 古いアイコン
 
-日本語 | [English](README_en.md)
+日本語 | [English](README.md)
 
 rcssmonitor が 2026年11月まで使っていたアイコンを、記録として残している。
 これらは新しいアイコン (`icons/svg/`、`icons/app/`) に置き換えた
-(計画書 `docs/plan/2026-11-22-01_icon-redesign.md`)。
+(計画書 `docs/plan/2026-11-22-01_icon-redesign_ja.md`)。
 
 このディレクトリのファイルはビルドでは使わず、配布用の tarball にも含めない
 (`.gitattributes` の `export-ignore`。autotools の `EXTRA_DIST` にも載せていない)。

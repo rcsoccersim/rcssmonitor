@@ -7,8 +7,8 @@
 | 対象 | rcssmonitor develop (5affd90、20.0.0-beta.1) |
 | ブランチ | `feature/frame-export` (URL とログの一覧 (F5) を取り込んだ develop から。ユーザが GitHub 上で作る) |
 | 状態 | 計画を作った (2026-11-22)。ユーザが develop (b3762c3) から `feature/frame-export` を作った。段階 1〜8 と、マニュアルの Tips を済ませた。段階 9 (Qt Multimedia の試作) は見送り、将来の TODO にした (D20)。develop へは PR #76 を Squash Merge で取り込む (2026-11-25)。総合の計画の最後の機能。段階ごとの進み具合は、次の「進み具合」の表 |
-| 英語版 | [2026-11-22-03_frame-export_en.md](2026-11-22-03_frame-export_en.md) (内容は同じ) |
-| 関連 | 総合の計画 [2026-11-22-00_v20-features.md](2026-11-22-00_v20-features.md) の F6。soccerwindow2 の `src/qt/image_save_dialog.cpp` (2D の連番画像) |
+| 英語版 | [2026-11-22-03_frame-export.md](2026-11-22-03_frame-export.md) (内容は同じ) |
+| 関連 | 総合の計画 [2026-11-22-00_v20-features_ja.md](2026-11-22-00_v20-features_ja.md) の F6。soccerwindow2 の `src/qt/image_save_dialog.cpp` (2D の連番画像) |
 
 ## 進み具合
 

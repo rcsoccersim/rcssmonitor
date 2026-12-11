@@ -7,8 +7,8 @@
 | Target | rcssmonitor develop (5affd90, 20.0.0-beta.1) |
 | Branch | `feature/icon-redesign` (from develop after the color scheme (F1) is merged; the user creates it on GitHub) |
 | Status | Done. Stages 0 to 5 are done, and merged into develop by PR #72 (Squash Merge) (4494eaa, 2026-11-23). The progress of each stage is in the table of "Progress" below |
-| Japanese version | [2026-11-22-01_icon-redesign.md](2026-11-22-01_icon-redesign.md) (same content) |
-| Related | F2 of the overall plan [2026-11-22-00_v20-features_en.md](2026-11-22-00_v20-features_en.md). soccerwindow2's `docs/plan/2026-11-21_icon-redesign.md` and `docs/icons.md` |
+| Japanese version | [2026-11-22-01_icon-redesign_ja.md](2026-11-22-01_icon-redesign_ja.md) (same content) |
+| Related | F2 of the overall plan [2026-11-22-00_v20-features.md](2026-11-22-00_v20-features.md). soccerwindow2's `docs/plan/2026-11-21_icon-redesign.md` and `docs/icons.md` |
 
 ## Progress
 
@@ -308,7 +308,7 @@ At each stage, the user looks at images comparing the light and the dark schemes
 
 ### 2026-11-23: Correction (the Qt5 builds)
 
-- "The CMake build with Qt 5.15.13" in the records of this plan was actually Qt 5.15.2 of an anaconda environment (the PATH of the work environment has anaconda at its head, and CMake found Qt5 there). The autotools checks and the Qt5 job of the CI used the system's Qt5. See the entry "stage 1 of §C the referee's whistle" of 2026-11-23 in §6 of the overall plan [2026-11-22-00_v20-features_en.md](2026-11-22-00_v20-features_en.md).
+- "The CMake build with Qt 5.15.13" in the records of this plan was actually Qt 5.15.2 of an anaconda environment (the PATH of the work environment has anaconda at its head, and CMake found Qt5 there). The autotools checks and the Qt5 job of the CI used the system's Qt5. See the entry "stage 1 of §C the referee's whistle" of 2026-11-23 in §6 of the overall plan [2026-11-22-00_v20-features.md](2026-11-22-00_v20-features.md).
 
 ### 2026-11-24: The header table and the table of the progress (the unified format)
 

@@ -1,9 +1,9 @@
 # Icons
 
-[日本語](icons.md) | English
+[日本語](icons_ja.md) | English
 
 This document describes how the icons of rcssmonitor are made and embedded, and how to add or change an icon.
-The mechanism is the same as soccerwindow2's (the plan `docs/plan/2026-11-22-01_icon-redesign_en.md`).
+The mechanism is the same as soccerwindow2's (the plan `docs/plan/2026-11-22-01_icon-redesign.md`).
 
 - [Overview](#overview)
 - [Files](#files)

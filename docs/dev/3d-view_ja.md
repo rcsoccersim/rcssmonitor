@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 対象 | rcssmonitor の 3D 表示を保守・改良する開発者とメンテナ (3D グラフィックスに明るくない人を含む) |
-| 英語版 | [3d-view_en.md](3d-view_en.md) (内容は同じ) |
+| 英語版 | [3d-view.md](3d-view.md) (内容は同じ) |
 | 配布 | この文書は配布物 (tarball) に含めない (`docs/dev/` は `.gitattributes` で除く) |
 
 この文書は、3D 表示のコードを読んで直せるようになるための解説である。利用者向けの説明は [docs/3d-view.md](../3d-view.md)、ビルドの手順は [docs/build.md](../build.md) にある。
@@ -45,9 +45,9 @@
 
 | 文書 | 内容 |
 |---|---|
-| [docs/plan/2026-11-11_3d-view.md](../plan/2026-11-11_3d-view.md) | 3D 表示の開発計画。決めたことの理由 (D1〜D16)、設計 (§5)、区切りごとの記録 (§14) |
+| [docs/plan/2026-11-11_3d-view_ja.md](../plan/2026-11-11_3d-view_ja.md) | 3D 表示の開発計画。決めたことの理由 (D1〜D16)、設計 (§5)、区切りごとの記録 (§14) |
 | [docs/dev/FIGURE_ASSETS.md](FIGURE_ASSETS.md) | 人型の素材 (同梱のモデルとモーション) の作り方、変換、試験用のファイル |
-| [docs/dev/release.md](release.md) | リリースの手順 |
+| [docs/dev/release_ja.md](release_ja.md) | リリースの手順 |
 | [docs/3d-view.md](../3d-view.md) | 利用者向けの 3D 表示の説明 (カメラ、キー、設定) |
 | [docs/FIGURE_PACKS.md](../FIGURE_PACKS.md)、[docs/FIGURE_PACKS_MIXAMO.md](../FIGURE_PACKS_MIXAMO.md) | 利用者向けの人型パックの説明 |
 | rcssmonitor-web (ブラウザ版) のソース | 3D 表示の参照実装 (three.js)。多くのクラスのコメントに、対応する web 版のファイルが書いてある |

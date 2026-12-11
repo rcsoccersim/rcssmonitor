@@ -1,9 +1,9 @@
 # アイコン
 
-日本語 | [English](icons_en.md)
+日本語 | [English](icons.md)
 
 この文書では、rcssmonitor のアイコンの作り方と埋め込み方、アイコンを追加・修正する手順を説明する。
-仕組みは soccerwindow2 と同じである (計画書 `docs/plan/2026-11-22-01_icon-redesign.md`)。
+仕組みは soccerwindow2 と同じである (計画書 `docs/plan/2026-11-22-01_icon-redesign_ja.md`)。
 
 - [概要](#概要)
 - [ファイル](#ファイル)

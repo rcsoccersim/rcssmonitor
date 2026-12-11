@@ -7,8 +7,8 @@
 | 対象 | rcssmonitor develop (5affd90、20.0.0-beta.1) |
 | ブランチ | `feature/icon-redesign` (配色 (F1) を取り込んだ develop から。ユーザが GitHub 上で作る) |
 | 状態 | 完了。段階 0〜5 を済ませ、PR #72 (Squash Merge) で develop に取り込んだ (4494eaa、2026-11-23)。段階ごとの進み具合は、次の「進み具合」の表 |
-| 英語版 | [2026-11-22-01_icon-redesign_en.md](2026-11-22-01_icon-redesign_en.md) (内容は同じ) |
-| 関連 | 総合の計画 [2026-11-22-00_v20-features.md](2026-11-22-00_v20-features.md) の F2。soccerwindow2 の `docs/plan/2026-11-21_icon-redesign.md` と `docs/icons.md` |
+| 英語版 | [2026-11-22-01_icon-redesign.md](2026-11-22-01_icon-redesign.md) (内容は同じ) |
+| 関連 | 総合の計画 [2026-11-22-00_v20-features_ja.md](2026-11-22-00_v20-features_ja.md) の F2。soccerwindow2 の `docs/plan/2026-11-21_icon-redesign.md` と `docs/icons.md` |
 
 ## 進み具合
 
@@ -308,7 +308,7 @@ soccerwindow2 (`../../rctools/soccerwindow2`、develop 1df28c1) の計画書 `do
 
 ### 2026-11-23: 訂正 (Qt5 のビルド)
 
-- この計画書の記録の「Qt 5.15.13 の CMake のビルド」は、実際には anaconda の環境の Qt 5.15.2 だった (作業の環境の PATH の先頭に anaconda があり、CMake がそこから Qt5 を見つけていた)。autotools の確認と CI の Qt5 のジョブは、システムの Qt5 だった。詳しくは総合の計画書 [2026-11-22-00_v20-features.md](2026-11-22-00_v20-features.md) §6 の 2026-11-23 の「§C 審判の笛の段階 1」の項目。
+- この計画書の記録の「Qt 5.15.13 の CMake のビルド」は、実際には anaconda の環境の Qt 5.15.2 だった (作業の環境の PATH の先頭に anaconda があり、CMake がそこから Qt5 を見つけていた)。autotools の確認と CI の Qt5 のジョブは、システムの Qt5 だった。詳しくは総合の計画書 [2026-11-22-00_v20-features_ja.md](2026-11-22-00_v20-features_ja.md) §6 の 2026-11-23 の「§C 審判の笛の段階 1」の項目。
 
 ### 2026-11-24: 冒頭の表と進み具合の表 (書式の統一)
 

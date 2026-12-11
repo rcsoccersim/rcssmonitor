@@ -5,7 +5,7 @@
 | 対象 | rcssmonitor の開発者とメンテナ |
 | 作成日 | 2026-11-25 |
 | 最終更新日 | 2026-12-02 |
-| 英語版 | [todo_en.md](todo_en.md) (内容は同じ) |
+| 英語版 | [todo.md](todo.md) (内容は同じ) |
 | 配布 | この文書は配布物 (tarball) に含めない (`.gitattributes` の `docs/dev`) |
 
 rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/plan`) で対象外にしたものと、見送ったものを集めた。Web 版 (rcssmonitor-web) へ移す機能も §2 に書く。
@@ -29,8 +29,8 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
-| T1 | Qt Multimedia による動画の出力: Qt 6.8 以上の `QMediaRecorder` と `QVideoFrameInput` で、ffmpeg なしに動画を作る。CMake のオプション (既定は OFF) の内側の試作、速さの計測、残すかの判断 | [F6 §4.8](../plan/2026-11-22-03_frame-export.md)、F6 の D20 (段階 9 を見送り) | 大 | 未着手。初めに試作の環境を決める (aqtinstall で `~/Qt`、ubuntu:26.04 のコンテナ、`continue-on-error` の CI のジョブ) |
-| T2 | 動画への音声 (審判の笛など) | F6 §8、[総合の計画](../plan/2026-11-22-00_v20-features.md)の対象外 | 中 | 未着手 |
+| T1 | Qt Multimedia による動画の出力: Qt 6.8 以上の `QMediaRecorder` と `QVideoFrameInput` で、ffmpeg なしに動画を作る。CMake のオプション (既定は OFF) の内側の試作、速さの計測、残すかの判断 | [F6 §4.8](../plan/2026-11-22-03_frame-export_ja.md)、F6 の D20 (段階 9 を見送り) | 大 | 未着手。初めに試作の環境を決める (aqtinstall で `~/Qt`、ubuntu:26.04 のコンテナ、`continue-on-error` の CI のジョブ) |
+| T2 | 動画への音声 (審判の笛など) | F6 §8、[総合の計画](../plan/2026-11-22-00_v20-features_ja.md)の対象外 | 中 | 未着手 |
 | T3 | 止まっているフレームを飛ばす出力 | F6 §8 | 中 | 未着手。3D の補間は隣り合う番号を前提にしている |
 | T4 | 出力する範囲の一覧を、ファイルに保存して読む | F6 §8 | 小 | 未着手 |
 | T5 | 再生しながらの画面の録画 | F6 §8 | — | 見送り: OBS などに任せる |
@@ -40,21 +40,21 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
-| T7 | GitHub のトークンによる認証: API の上限を 1 時間 60 回から 5000 回に上げ、非公開のリポジトリも読む | [F5 の対象外](../plan/2026-11-22-02_remote-logs.md) | 中 | 未着手。トークンの保存の方法を決める |
+| T7 | GitHub のトークンによる認証: API の上限を 1 時間 60 回から 5000 回に上げ、非公開のリポジトリも読む | [F5 の対象外](../plan/2026-11-22-02_remote-logs_ja.md) | 中 | 未着手。トークンの保存の方法を決める |
 | T8 | ダウンロードしながらの再生 (ストリーミング) | F5 の対象外 | 中 | 未着手 |
 | T9 | rcl (コマンドのログ) のダウンロード | F5 の対象外 | 中 | 未着手 |
-| T10 | wss:// (TLS) の接続 (リバースプロキシ経由) | [TCP / WebSocket の対象外](../plan/2026-11-06_transport.md) | 中 | 未着手。サーバは TLS に対応していない |
+| T10 | wss:// (TLS) の接続 (リバースプロキシ経由) | [TCP / WebSocket の対象外](../plan/2026-11-06_transport_ja.md) | 中 | 未着手。サーバは TLS に対応していない |
 
 ### 1.3 3D 表示
 
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
-| T11 | バイナリの rcg (v1〜v3) の 3D での扱いの改善 | [3D 表示の対象外](../plan/2026-11-11_3d-view.md) | 小 | 未着手。今は 2D と同じく読めるだけ |
+| T11 | バイナリの rcg (v1〜v3) の 3D での扱いの改善 | [3D 表示の対象外](../plan/2026-11-11_3d-view_ja.md) | 小 | 未着手。今は 2D と同じく読めるだけ |
 | T12 | 2.5 次元のシミュレータのサーバの形式に合わせる | 3D 表示の対象外 | 中 | 未決: 形式が決まってから |
 | T13 | 価値の低い描画の機能の見直し (リアルな芝、精緻な影と簡易な影を 2 つ持つこと)。自分で持つ描画のコードを減らす | 3D 表示の対象外 (Qt Quick 3D の検討の結論) | 中 | 未決: 減らすものを決める |
 | T14 | 人型の motion matching | 3D 表示の対象外 | — | 見送り: 前の姿勢に頼るので、姿勢をログのフレームだけから決める原則 (3D の計画 §5.2) と合わない |
 | T15 | Qt Quick 3D への移植 | 3D 表示の対象外 | — | 見送り: 減るコードが小さく、移植の手間と、見た目か速さをあきらめることが要る。確かめるなら小さな試作で 2 点 (人型 22 体を独自のシェーダなしで動かせるか、ユニフォームの塗り分け) |
-| T18 | 観客席の段、座席、観客を大きくする: Web 版は rcssmonitor の 2 倍にし、列を 16 から 8 に減らした (rcssmonitor の観客は、高さ 0.42 m の段に収めて描くので実際の半分ほどで、身長 1.85 m で描く人型に比べて小さすぎる)。倍率は rcssmonitor でもスクリーンショットで見比べて決める | [注視点の線の計画の対象外](../plan/2026-12-02-00_focus-line-head.md) (D2)、[Web 版の計画](https://github.com/hidehisaakiyama/rcssmonitor-web/blob/develop/docs/plan/2026-12-02-00_desktop-port.md)の U28 | 中 | 未着手。注視点の線の計画の取り込みの後に、計画書を作る |
+| T18 | 観客席の段、座席、観客を大きくする: Web 版は rcssmonitor の 2 倍にし、列を 16 から 8 に減らした (rcssmonitor の観客は、高さ 0.42 m の段に収めて描くので実際の半分ほどで、身長 1.85 m で描く人型に比べて小さすぎる)。倍率は rcssmonitor でもスクリーンショットで見比べて決める | [注視点の線の計画の対象外](../plan/2026-12-02-00_focus-line-head_ja.md) (D2)、[Web 版の計画](https://github.com/hidehisaakiyama/rcssmonitor-web/blob/develop/docs/plan/2026-12-02-00_desktop-port.md)の U28 | 中 | 未着手。注視点の線の計画の取り込みの後に、計画書を作る |
 
 ### 1.4 コードの整理
 
@@ -70,12 +70,12 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 
 ## 2. Web 版 (rcssmonitor-web) への移植
 
-20.0.0 に向けてデスクトップ版に足した機能 ([総合の計画](../plan/2026-11-22-00_v20-features.md)の F1〜F6) のうち、Web 版に入れるかどうか。2026-11-25 にユーザが決めた (総合の計画の U21)。
+20.0.0 に向けてデスクトップ版に足した機能 ([総合の計画](../plan/2026-11-22-00_v20-features_ja.md)の F1〜F6) のうち、Web 版に入れるかどうか。2026-11-25 にユーザが決めた (総合の計画の U21)。
 
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
-| W1 | アイコン: デスクトップ版の新しいアイコン (SVG の統一したデザイン、明るい配色用と暗い配色用) に合わせる。アプリのアイコン (RoboCup のロゴ) をページのアイコン (favicon) にも使う | F2 ([計画書](../plan/2026-11-22-01_icon-redesign.md)) | 中 | 未着手 (入れる)。Web 版は自前の 16×16 の SVG (`currentColor`) を持つ (`src/ui/icons.ts`) |
-| W2 | ログの一覧 (File > Browse Game Logs): GitHub のリポジトリ (Git Trees API)、archive.robocup.info (h5ai)、ページのリンク (Apache、nginx)。ソースの追加と削除、絞り込み (チーム、相手、結果、日付)、一覧のキャッシュ | F5 ([計画書](../plan/2026-11-22-02_remote-logs.md)) | 大 | 未着手 (入れる)。Web 版は URL からの読み込み (GitHub のページ、Git LFS) をすでに持つ。ブラウザでは CORS が要る: GitHub の API と raw は読めるが、archive.robocup.info や Apache などは、サーバが CORS を許さなければ読めない (確かめる。だめなら中継か、案内だけ)。キャッシュは localStorage か IndexedDB |
+| W1 | アイコン: デスクトップ版の新しいアイコン (SVG の統一したデザイン、明るい配色用と暗い配色用) に合わせる。アプリのアイコン (RoboCup のロゴ) をページのアイコン (favicon) にも使う | F2 ([計画書](../plan/2026-11-22-01_icon-redesign_ja.md)) | 中 | 未着手 (入れる)。Web 版は自前の 16×16 の SVG (`currentColor`) を持つ (`src/ui/icons.ts`) |
+| W2 | ログの一覧 (File > Browse Game Logs): GitHub のリポジトリ (Git Trees API)、archive.robocup.info (h5ai)、ページのリンク (Apache、nginx)。ソースの追加と削除、絞り込み (チーム、相手、結果、日付)、一覧のキャッシュ | F5 ([計画書](../plan/2026-11-22-02_remote-logs_ja.md)) | 大 | 未着手 (入れる)。Web 版は URL からの読み込み (GitHub のページ、Git LFS) をすでに持つ。ブラウザでは CORS が要る: GitHub の API と raw は読めるが、archive.robocup.info や Apache などは、サーバが CORS を許さなければ読めない (確かめる。だめなら中継か、案内だけ)。キャッシュは localStorage か IndexedDB |
 | W3 | 配色を選ぶ (システム、ライト、ダーク) | F1 | 小 | 未決: Web 版は OS の配色に従う (`prefers-color-scheme`)。手で選べるようにするか |
 | W4 | デスクトップから起動する (デスクトップエントリ) | F3 | — | 見送り: Web 版にはない |
 | W5 | 審判の笛 | F4 | — | 見送り: Web 版には入れない (ユーザの決定) |
@@ -85,11 +85,11 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
-| W7 | 宙を飛ぶボール (`--ball-flight-3d`) | [3D の計画 §0.2](../plan/2026-11-11_3d-view.md#02-web-版に反映すること)、[docs/3d-view.md](../3d-view.md#the-flying-ball-flight) | 中 | 未決 (検討中) |
-| W8 | 遅れたライブ表示 (Live Delay) | [3D の計画 §0.2](../plan/2026-11-11_3d-view.md#02-web-版に反映すること)、README | 中 | 未決 (W7 とあわせて検討中) |
-| W9 | 人型パック (glTF、VRM、FBX、BVH。human のパック) | [3D の計画 §0.2](../plan/2026-11-11_3d-view.md#02-web-版に反映すること)、[docs/FIGURE_PACKS.md](../FIGURE_PACKS.md) | 大 | 未決。ブラウザでのファイルの読み込みと置き場所を決める |
+| W7 | 宙を飛ぶボール (`--ball-flight-3d`) | [3D の計画 §0.2](../plan/2026-11-11_3d-view_ja.md#02-web-版に反映すること)、[docs/3d-view.md](../3d-view.md#the-flying-ball-flight) | 中 | 未決 (検討中) |
+| W8 | 遅れたライブ表示 (Live Delay) | [3D の計画 §0.2](../plan/2026-11-11_3d-view_ja.md#02-web-版に反映すること)、README | 中 | 未決 (W7 とあわせて検討中) |
+| W9 | 人型パック (glTF、VRM、FBX、BVH。human のパック) | [3D の計画 §0.2](../plan/2026-11-11_3d-view_ja.md#02-web-版に反映すること)、[docs/FIGURE_PACKS.md](../FIGURE_PACKS.md) | 大 | 未決。ブラウザでのファイルの読み込みと置き場所を決める |
 
-3D 表示の計画で決めたこと (詳しくは [3D の計画 §0.2](../plan/2026-11-11_3d-view.md#02-web-版に反映すること)。各項目の括弧の W の番号がここの番号):
+3D 表示の計画で決めたこと (詳しくは [3D の計画 §0.2](../plan/2026-11-11_3d-view_ja.md#02-web-版に反映すること)。各項目の括弧の W の番号がここの番号):
 
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|

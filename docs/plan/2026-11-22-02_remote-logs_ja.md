@@ -7,8 +7,8 @@
 | 対象 | rcssmonitor develop (5affd90、20.0.0-beta.1) |
 | ブランチ | `feature/remote-logs` (審判の笛 (F4) を取り込んだ develop から。ユーザが GitHub 上で作る) |
 | 状態 | 計画を作った (2026-11-22)。段階 1〜5 を `feature/remote-logs` で済ませ、PR #75 (Squash Merge) で develop に取り込んだ (b3762c3、2026-11-24)。段階ごとの進み具合は、次の「進み具合」の表 |
-| 英語版 | [2026-11-22-02_remote-logs_en.md](2026-11-22-02_remote-logs_en.md) (内容は同じ) |
-| 関連 | 総合の計画 [2026-11-22-00_v20-features.md](2026-11-22-00_v20-features.md) の F5。参照実装: rcssmonitor-web の `src/io/fetch-log.ts`、`src/ui/dialogs/open-url-dialog.ts`、`docs/protocol.md` |
+| 英語版 | [2026-11-22-02_remote-logs.md](2026-11-22-02_remote-logs.md) (内容は同じ) |
+| 関連 | 総合の計画 [2026-11-22-00_v20-features_ja.md](2026-11-22-00_v20-features_ja.md) の F5。参照実装: rcssmonitor-web の `src/io/fetch-log.ts`、`src/ui/dialogs/open-url-dialog.ts`、`docs/protocol.md` |
 
 ## 進み具合
 
@@ -480,7 +480,7 @@
 - PR: ユーザが、Claude の案の題と説明で、`feature/remote-logs` から develop への PR #75 (「Open game logs from URLs, and browse the game logs on GitHub and web servers such as archive.robocup.info」) を作った。ブランチのコミットは 11 個 (段階 1 の d56fad4、クラスへの作り直しの ce0870e と f1bccac、CI の 4d08f2b と 26b4935、段階 2 の ec341e2、テストの環境の bec0f96、段階 3 の 42e08a1、段階 4 の 96eb9a2、段階 5 の b76e4bf、計画書の組み替えの e9f699f) と、この記録。
 - 取り込みは Squash Merge (総合の計画の §3。URL とログの一覧という 1 つの機能のまとまりで、段階ごとの経緯はこの計画書にある)。題は PR の題にする。
 - この記録は、取り込みの前に PR #75 のブランチにコミットした (CLAUDE.md)。取り込みの後も正しいように、取り込みの結果のコミットは書かない。進み具合の表の取り込みの行は、F6 のブランチの最初のコミットで「完了」にし、取り込みのコミットを書く。
-- この後: PR #75 を取り込んだら、画像と動画の出力 (F6、[2026-11-22-03_frame-export.md](2026-11-22-03_frame-export.md)) に進む。ユーザが GitHub 上で develop から `feature/frame-export` を作る。その最初のコミットで、ほかの計画書に進み具合の表と最終更新日を入れ、総合の計画書に F5 の取り込みの記録を書く (「計画書の書式の統一」の記録)。F6 の段階 1 は、始める前にユーザに確かめる。
+- この後: PR #75 を取り込んだら、画像と動画の出力 (F6、[2026-11-22-03_frame-export_ja.md](2026-11-22-03_frame-export_ja.md)) に進む。ユーザが GitHub 上で develop から `feature/frame-export` を作る。その最初のコミットで、ほかの計画書に進み具合の表と最終更新日を入れ、総合の計画書に F5 の取り込みの記録を書く (「計画書の書式の統一」の記録)。F6 の段階 1 は、始める前にユーザに確かめる。
 
 ### 2026-11-24: 取り込みの後
 

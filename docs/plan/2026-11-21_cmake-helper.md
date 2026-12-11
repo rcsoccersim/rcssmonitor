@@ -7,7 +7,7 @@
 | Target | rcssmonitor develop (a6df084, 19.0.1) |
 | Branch | `feature/cmake-helper` (from develop; the user creates it on GitHub) |
 | Status | Done. Merged into develop by PR #69 (Squash Merge) (c392514, 2026-11-21). The progress is in the table of "Progress" below |
-| Japanese version | [2026-11-21_cmake-helper.md](2026-11-21_cmake-helper.md) (same content) |
+| Japanese version | [2026-11-21_cmake-helper_ja.md](2026-11-21_cmake-helper_ja.md) (same content) |
 | Related | The 3D view plan (`docs/plan/2026-11-11_3d-view.md` on `feature/3d-view`): §14 "2026-11-21" and Phase 10 |
 
 ## Progress

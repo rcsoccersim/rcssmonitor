@@ -7,8 +7,8 @@
 | Target | rcssmonitor develop (5affd90, 20.0.0-beta.1) |
 | Branch | `feature/frame-export` (from develop after the URLs and log lists (F5) are merged; the user creates it on GitHub) |
 | Status | Plan written (2026-11-22). The user created `feature/frame-export` from develop (b3762c3). Stages 1 to 8 and the tips of the manual are done. Stage 9 (the Qt Multimedia prototype) is put off as a future TODO (D20). It is merged into develop by PR #76 with Squash Merge (2026-11-25). The last feature of the overall plan. The progress of each stage is in the table of "Progress" below |
-| Japanese version | [2026-11-22-03_frame-export.md](2026-11-22-03_frame-export.md) (same content) |
-| Related | F6 of the overall plan [2026-11-22-00_v20-features_en.md](2026-11-22-00_v20-features_en.md). soccerwindow2's `src/qt/image_save_dialog.cpp` (2D image sequences) |
+| Japanese version | [2026-11-22-03_frame-export_ja.md](2026-11-22-03_frame-export_ja.md) (same content) |
+| Related | F6 of the overall plan [2026-11-22-00_v20-features.md](2026-11-22-00_v20-features.md). soccerwindow2's `src/qt/image_save_dialog.cpp` (2D image sequences) |
 
 ## Progress
 
