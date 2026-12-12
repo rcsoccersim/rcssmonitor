@@ -21,7 +21,7 @@ The repository also keeps the autotools build, which builds the monitor with Qt 
 
 | What | Version | Notes |
 |---|---|---|
-| A C++ compiler | C++17 | GCC or Clang |
+| A C++ compiler | C++20 | GCC (e.g. GCC 13 of Ubuntu 24.04) or Clang |
 | [CMake](https://cmake.org/) | 3.16 or later | |
 | [Qt](https://www.qt.io/) | Qt 6 (6.4 or later) or Qt 5 (5.15) | Core, Gui, Widgets, Network; OpenGL and OpenGLWidgets (Qt 6) for the 3D view; Test for the tests |
 | zlib | | to read gzip-compressed game logs (`.rcg.gz`) |

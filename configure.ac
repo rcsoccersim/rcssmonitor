@@ -96,9 +96,10 @@ if test "x$have_qt" != "xyes"; then
 fi
 
 # ----------------------------------------------------------
-# check C++
+# check C++: C++20, for std::endian
+# (docs/plan/2026-12-12-00_windows-wsl2.md, D1 and S2)
 
-AX_CXX_COMPILE_STDCXX_17(noext)
+AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
 
 # ----------------------------------------------------------
 # check Qt WebSockets

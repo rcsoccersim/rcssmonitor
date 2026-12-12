@@ -11,7 +11,7 @@ To view game logs without installing anything, the browser version, rcssmonitor-
 
 ## :soccer: Quick Start
 
-rcssmonitor is written in C++17 and depends on [Qt](https://www.qt.io/) 6 (6.4 or later) or Qt 5 (5.15). It is built with [CMake](https://cmake.org/) (3.16 or later).
+rcssmonitor is written in C++20 and depends on [Qt](https://www.qt.io/) 6 (6.4 or later) or Qt 5 (5.15). It is built with [CMake](https://cmake.org/) (3.16 or later).
 
 First, install the tools and libraries. On Ubuntu:
 ```bash

@@ -248,7 +248,8 @@ TestViewSwitch::viewpointMenu()
     QAction * next = nullptr;
     for ( QAction * act : window.findChildren< QAction * >() )
     {
-        if ( act->shortcut() == QKeySequence( Qt::CTRL | Qt::Key_I ) ) next = act;
+        // from the text: Qt::CTRL | Qt::Key_I is deprecated with Qt 5 in C++20
+        if ( act->shortcut() == QKeySequence::fromString( QStringLiteral( "Ctrl+I" ), QKeySequence::PortableText ) ) next = act;
     }
     QVERIFY( next );
     QVERIFY( camera_menu->actions().contains( next ) );

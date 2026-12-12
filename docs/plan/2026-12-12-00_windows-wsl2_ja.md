@@ -15,7 +15,7 @@
 
 | Phase | 内容 | 実装の記録 | Issue |
 |---|---|---|---|
-| 1 | C++20 (§4.1。D1、S1〜S3) | — | https://github.com/rcsoccersim/rcssmonitor/issues/93 |
+| 1 | C++20 (§4.1。D1、D5、S1〜S3) | 4.1.2 (2026-12-12) | https://github.com/rcsoccersim/rcssmonitor/issues/93 |
 | 2 | std::endian によるバイトオーダー (§4.2。D1、S4〜S9) | — | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
 | 3 | ビルドの使われていない検査 (§4.3。D4、S10、S11) | — | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
 | 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | — | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
@@ -117,6 +117,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | D2 | Issue の項目 1: 秋山がこの計画の中で Windows でのネイティブのビルドを試す。難しそうなら、Windows 向けのコードは未サポートのまま残す。Windows 向けのコードは消さない | 2026-12-12 | 計画の草案を作っているとき |
 | D3 | Issue の項目 4 と 6: WSL2 での初心者向けの手順は、新しい `docs/windows.md` に書く | 2026-12-12 | 計画の草案を作っているとき |
 | D4 | SRV-04 の Phase 4 と同じく、ビルドの検査のうち、結果をどのソースも使わないものをすべて消す | 2026-12-12 | 計画の草案を作っているとき |
+| D5 | CMake も、autotools のビルド (`noext`) と同じく、GNU 拡張なしでコンパイルする (`CMAKE_CXX_EXTENSIONS OFF`、`-std=c++20`)。以前は、CMake は既定により `-std=gnu++17`、autotools は `-std=c++17` だった | 2026-12-12 | Phase 1 の中。2 つのビルドが違う理由を秋山が尋ねた後 |
 
 ### 3.2 設計上の判断 (Claude)
 
@@ -160,6 +161,19 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - `src/main_window.cpp` と `test/test_view_switch.cpp`: 19 件の警告 (S3)。
 - `README.md` (「C++20 で書かれている」) と `docs/build.md` (C++20。たとえば Ubuntu 24.04 の GCC 13)。NEWS と ChangeLog (S16)。
 - CI は変えない: どのジョブも GCC 13 以降を使う。
+
+#### 4.1.2 実装 (2026-12-12)
+
+- `CMakeLists.txt`: `CMAKE_CXX_STANDARD 20` (S2) と `CMAKE_CXX_EXTENSIONS OFF` (D5)。D1 と D5 を指すコメントをつけた。
+- `configure.ac`: `AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])`。D1 と S2 を指すコメントをつけた。`m4/ax_cxx_compile_stdcxx_17.m4` と `m4/ax_cxx_compile_stdcxx_14.m4` を消した。`m4/ax_cxx_compile_stdcxx.m4` は serial 18 のまま。
+- `src/main_window.cpp`: 無名の名前空間に関数 `key_sequence( modifier, key )` を置いた。Qt 5 では `int` で、Qt 6 では `QKeyCombination` で組み合わせる (S3)。修飾キーとキーの 18 のショートカットはこれを使う。警告の出ない、修飾キー 2 つとキーのショートカットと、コメントにあるショートカットの 3 行はそのままにした。
+- `test/test_view_switch.cpp`: テストは `src/main_window.cpp` の関数を使えないので、探すショートカット Ctrl+I を `QKeySequence::fromString( "Ctrl+I", QKeySequence::PortableText )` で作る。
+- `README.md` (「C++20 で書かれている」) と `docs/build.md` (C++20。たとえば Ubuntu 24.04 の GCC 13)。NEWS: 「C++20 のコンパイラを求める」。ChangeLog: 20.0.0 の項に項目を足した (S16)。
+- コミットの前に確かめたこと (Ubuntu 24.04、GCC 13.3):
+  - Qt6 (`build`、Debug) と Qt5 (`build-qt5`、Release) の CMake のビルド: 367 個のソースすべてを `-std=c++20` (D5) でコンパイルし直し、警告はなかった。`ctest` は両方で 82 件が通った。OpenGL を使う 5 件はサンドボックスではスキップされた (CI で動く)。ショートカット Ctrl+I を探す `view_switch` は Qt5 でも Qt6 でも通った。D5 の前の `-std=gnu++20` での同じビルドも、警告がなく、82 件が通った。
+  - D5 を決める前に、Qt6 と Qt5 の CMake のビルドの 367 個のソースを `-std=c++20 -fsyntax-only` でコンパイルした: エラーも警告もなかった。
+  - 作業ツリーのコピーで、`./bootstrap` は HEAD と同じ警告 (`AC_HEADER_TIME` は古い) だけを出し、`./configure` (Qt5) は `-std=c++20` を加え (`HAVE_CXX20`)、`make` は警告なくビルドした。
+  - 消した 2 つの m4 のファイルを参照するファイルは、ChangeLog のほかにない。
 
 ### 4.2 Phase 2: std::endian によるバイトオーダー
 
@@ -289,3 +303,12 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - rcssserver の追従 Issue https://github.com/rcsoccersim/rcssserver/issues/186 を作った (S20)。Phase 4 と Phase 6 の Issue で blocked by にし、計画 Issue のサブ Issue にはしていない。
 
 この後: 秋山が開始を確認してから Phase 1 (§4.1) に進む。
+
+### 2026-12-12: Phase 1 を実装した
+
+- 秋山の指示で Phase 1 を始めた。
+- Phase 1 を実装した (4.1.2)。Qt5 の 19 件の警告は、`src/main_window.cpp` の 1 つの関数と、テストのショートカットの文字列で直した (S3)。
+- CMake が `-std=gnu++20`、autotools が `-std=c++20` を使う理由を秋山が尋ねた。CMake のどのファイルも `CMAKE_CXX_EXTENSIONS` (既定は ON) を設定しておらず、`configure.ac` は以前から `noext` だった: どちらも C++17 のときのまま。すべてのソースが `-std=c++20` でコンパイルできたので、秋山が D5 を決めた: CMake も GNU 拡張なしでコンパイルする。
+- 確かめたこと: Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 82 件、autotools のビルド (4.1.2)。
+
+この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/93 に記録する。秋山が Phase 1 を確認し、Phase 2 の開始を確認してから Phase 2 (§4.2) に進む。

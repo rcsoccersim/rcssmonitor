@@ -73,6 +73,13 @@
 	  Qt Multimedia (optional): the sounds synthesized by
 	  tools/make_whistle.py, played on one audio output kept open while
 	  the whistle is on.
+	- require C++20 (CMAKE_CXX_STANDARD 20, AX_CXX_COMPILE_STDCXX([20])),
+	  for std::endian. CMake compiles without the GNU extensions too
+	  (CMAKE_CXX_EXTENSIONS OFF), as autotools (noext): -std=c++20 in
+	  both. remove m4/ax_cxx_compile_stdcxx_14.m4 and
+	  m4/ax_cxx_compile_stdcxx_17.m4. make the key sequences of a
+	  modifier and a key without combining two enums with Qt 5, which
+	  C++20 deprecates (key_sequence() of main_window.cpp).
 
 2024-04-27  Hidehisa Akiyama  <hidehisaakiyama@users.noreply.github.com>
 

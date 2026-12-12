@@ -15,9 +15,12 @@ else()
 endif()
 message(STATUS "rcssmonitor ${RCSSMONITOR_VERSION}")
 
-# compiler options
-set(CMAKE_CXX_STANDARD 17)
+# compiler options: C++20, for std::endian, without the GNU extensions
+# (-std=c++20, not gnu++20), as the autotools build (noext)
+# (docs/plan/2026-12-12-00_windows-wsl2.md, D1 and D5)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE "Release" CACHE STRING "" FORCE)

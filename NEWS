@@ -24,6 +24,8 @@
   * Support Qt 6 (6.4 or later). Qt 5.15 is still supported. CMake uses
     Qt 6 if it is found.
 
+  * Require a C++20 compiler, e.g. GCC 13 of Ubuntu 24.04.
+
   * Make CMake the official build. The README describes CMake only, and
     docs/build.md describes the details, including the autotools build,
     which is kept with Qt 5 only (without the 3D view). Add
