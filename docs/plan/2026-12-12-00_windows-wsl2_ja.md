@@ -6,21 +6,21 @@
 | 最終更新日 | 2026-12-12 |
 | 対象 | rcssmonitor develop (7fbe140) |
 | ブランチ | `feature/windows-wsl2` (develop の 7fbe140 から。秋山が GitHub で作る) |
-| 計画 ID | (計画の確定時に振る) |
-| 計画 Issue | (計画の確定時に作る) |
+| 計画 ID | MON-03 |
+| 計画 Issue | https://github.com/rcsoccersim/rcssmonitor/issues/92 |
 | 英語版 | [2026-12-12-00_windows-wsl2.md](2026-12-12-00_windows-wsl2.md) (内容は同じ) |
-| 関連 | この計画で解決する Issue: https://github.com/rcsoccersim/rcssmonitor/issues/91 (rcssserver の SRV-05 の追従)。rcssserver の計画: WSL2 のチュートリアルと追従 Issue を作った SRV-05 https://github.com/rcsoccersim/rcssserver/blob/develop/docs/plan/2026-12-12-00_windows-wsl2.md (§4.4、S12、S13)、バイトオーダーを `std::endian` に移した SRV-04 https://github.com/rcsoccersim/rcssserver/blob/develop/docs/plan/2026-12-11-00_cxx20-byte-order.md (D1、D3、D8、S8〜S16)。rcssserver のチュートリアル: https://github.com/rcsoccersim/rcssserver/blob/develop/docs/windows.md |
+| 関連 | この計画で解決する Issue: https://github.com/rcsoccersim/rcssmonitor/issues/91 (rcssserver の SRV-05 の追従)。rcssserver の計画: WSL2 のチュートリアルと追従 Issue を作った SRV-05 https://github.com/rcsoccersim/rcssserver/blob/develop/docs/plan/2026-12-12-00_windows-wsl2.md (§4.4、S12、S13)、バイトオーダーを `std::endian` に移した SRV-04 https://github.com/rcsoccersim/rcssserver/blob/develop/docs/plan/2026-12-11-00_cxx20-byte-order.md (D1、D3、D8、S8〜S16)。rcssserver のチュートリアル: https://github.com/rcsoccersim/rcssserver/blob/develop/docs/windows.md 。rcssserver の追従 Issue (S20): https://github.com/rcsoccersim/rcssserver/issues/186 |
 
 ## Phase と Issue
 
 | Phase | 内容 | 実装の記録 | Issue |
 |---|---|---|---|
-| 1 | C++20 (§4.1。D1、S1〜S3) | — | — |
-| 2 | std::endian によるバイトオーダー (§4.2。D1、S4〜S9) | — | — |
-| 3 | ビルドの使われていない検査 (§4.3。D4、S10、S11) | — | — |
-| 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | — | — |
-| 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、S15) | — | — |
-| 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、S17〜S19) | — | — |
+| 1 | C++20 (§4.1。D1、S1〜S3) | — | https://github.com/rcsoccersim/rcssmonitor/issues/93 |
+| 2 | std::endian によるバイトオーダー (§4.2。D1、S4〜S9) | — | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
+| 3 | ビルドの使われていない検査 (§4.3。D4、S10、S11) | — | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
+| 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | — | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
+| 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、S15) | — | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
+| 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、S17〜S19) | — | https://github.com/rcsoccersim/rcssmonitor/issues/98 |
 
 ## 1. 目的と方針
 
@@ -213,7 +213,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 ### 4.7 ほかのリポジトリ
 
 - この計画では rcssserver は変えない。rcssmonitor は rcssserver のバイナリ形式を自前のコードで読み、サーバの出力は変わらない。
-- rcssserver の追従 Issue (S20)。
+- rcssserver の追従 Issue (S20): https://github.com/rcsoccersim/rcssserver/issues/186 。
 - rcssmonitor に依存するリポジトリはない。librcssrcg がインストールするヘッダは変わらない (S4)。
 
 ## 5. Phase
@@ -280,3 +280,12 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - §8 の T19 と T20 を `docs/dev/todo.md` と `docs/dev/todo_ja.md` に記録した。
 
 この後: 秋山が計画を確認する。その後、計画 ID、計画 Issue、6 つの Phase のサブ Issue、https://github.com/rcsoccersim/rcssmonitor/issues/91 をそれらとどう結ぶか (案: 計画 Issue のサブ Issue にし、PR は develop に入るので、develop への取り込みの後に手で閉じる)、rcssserver の追従 Issue (S20)。
+
+### 2026-12-12: 計画を確定した
+
+- 秋山が計画と Issue の案を確認し、develop (7fbe140) から `feature/windows-wsl2` を作った。
+- 計画 ID は MON-03。計画 Issue https://github.com/rcsoccersim/rcssmonitor/issues/92 と、Phase 1〜6 のサブ Issue https://github.com/rcsoccersim/rcssmonitor/issues/93 〜 https://github.com/rcsoccersim/rcssmonitor/issues/98 を作った。
+- https://github.com/rcsoccersim/rcssmonitor/issues/91 は計画 Issue のサブ Issue にした。タイトルはそのままにする。PR は既定のブランチではなく develop に入るので自動では閉じない。develop への取り込みの後に手で閉じる。
+- rcssserver の追従 Issue https://github.com/rcsoccersim/rcssserver/issues/186 を作った (S20)。Phase 4 と Phase 6 の Issue で blocked by にし、計画 Issue のサブ Issue にはしていない。
+
+この後: 秋山が開始を確認してから Phase 1 (§4.1) に進む。
