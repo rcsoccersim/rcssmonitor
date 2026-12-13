@@ -93,6 +93,10 @@
 	  m4/qt.m4 and m4/ax_boost_*.m4. remove the parser of the command
 	  line by Boost.ProgramOptions of options.cpp, which was never
 	  compiled: QCommandLineParser is always used.
+	- UdpMonitorTransport: bind a socket of IPv4 (AnyIPv4, not the
+	  dual-stack Any) for a server of IPv4, and of IPv6 for one of IPv6,
+	  and take the first IPv4 address of the host. add the tests of UDP
+	  to test_monitor_transport.
 
 2024-04-27  Hidehisa Akiyama  <hidehisaakiyama@users.noreply.github.com>
 

@@ -89,11 +89,29 @@ UdpMonitorTransport::open( const QString & host,
         return false;
     }
 
-    M_server_addr = info.addresses().front();
+    // rcssserver receives UDP by IPv4 only: the first IPv4 address of the
+    // host if it has one (127.0.0.1 for localhost, whichever the system
+    // gives first), and the first address otherwise
+    const QList< QHostAddress > addresses = info.addresses();
+    M_server_addr = addresses.front();
+    for ( const QHostAddress & addr : addresses )
+    {
+        if ( addr.protocol() == QAbstractSocket::IPv4Protocol )
+        {
+            M_server_addr = addr;
+            break;
+        }
+    }
     M_server_port = port;
 
-    // INADDR_ANY, bind random created port to local
-    if ( ! M_socket->bind( 0 ) )
+    // a socket of the protocol of the server's address, on a port chosen by
+    // the system. Not a dual-stack socket of IPv6 (QHostAddress::Any), which
+    // did not receive the messages of the server in the mirrored mode of WSL
+    // (docs/plan/2026-12-12-00_windows-wsl2.md S12)
+    const QHostAddress local( M_server_addr.protocol() == QAbstractSocket::IPv6Protocol
+                              ? QHostAddress::AnyIPv6
+                              : QHostAddress::AnyIPv4 );
+    if ( ! M_socket->bind( local, 0 ) )
     {
         if ( error )
         {

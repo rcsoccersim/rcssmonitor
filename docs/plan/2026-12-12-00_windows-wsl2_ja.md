@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 作成日 | 2026-12-12 |
-| 最終更新日 | 2026-12-13 |
+| 最終更新日 | 2026-12-14 |
 | 対象 | rcssmonitor develop (7fbe140) |
 | ブランチ | `feature/windows-wsl2` (develop の 7fbe140 から。秋山が GitHub で作る) |
 | 計画 ID | MON-03 |
@@ -18,7 +18,7 @@
 | 1 | C++20 (§4.1。D1、D5、S1〜S3) | 4.1.2 (2026-12-12) | https://github.com/rcsoccersim/rcssmonitor/issues/93 |
 | 2 | std::endian によるバイトオーダー (§4.2。D1、D6、D7、S4〜S9) | 4.2.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
 | 3 | ビルドの使われていない検査 (§4.3。D4、D8、D9、S10、S11) | 4.3.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
-| 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | — | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
+| 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | 4.4.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
 | 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、S15) | — | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
 | 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、S17〜S19) | — | https://github.com/rcsoccersim/rcssmonitor/issues/98 |
 
@@ -244,6 +244,18 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - NEWS と ChangeLog (S16)。
 - 秋山の Windows での確認 (S14)。結果は計画書に記録する。
 
+#### 4.4.2 実装 (2026-12-14)
+
+- `src/udp_monitor_transport.cpp` (S12): `UdpMonitorTransport::open()` は、ホストに IPv4 のアドレスがあれば最初の IPv4 のアドレスを、なければ最初のアドレスを取り、サーバのアドレスが IPv4 ならソケットを `QHostAddress::AnyIPv4` に、IPv6 なら `QHostAddress::AnyIPv6` に、システムが選ぶポートでバインドする。`bind( 0 )` のコメントは、その理由を書いてこの計画を指すコメントに置き換えた。
+- `test/test_monitor_transport.cpp` (S13): `udp` (IPv4 だけで受けるサーバのポートへの NUL つきのメッセージ、モニタ専用の別のポートからの返事、次のメッセージはそのポートへ)、`udpIPv4` (IPv4 のサーバに対してソケットが IPv4 で、`127.0.0.1` でも `localhost` でもサーバにメッセージが届く)、`udpIPv6` (`::1` のサーバに対してソケットが IPv6。IPv6 がなければスキップ)。関数 `describe()` は、失敗のメッセージにアドレスとそのプロトコルを書く。
+- NEWS: UDP の項目。ChangeLog: 20.0.0 の項に項目を足した (S16)。
+- コミットの前に確かめたこと (Ubuntu 24.04、GCC 13.3):
+  - 変更の前のコードでのテスト (テストのコピーを、ソースのツリーに入れずにビルドした): `udp` は通り、`udpIPv4` と `udpIPv6` は、ソケットがデュアルスタックのアドレス (`0.0.0.0 (IPv4 and IPv6)`) にバインドされていたので失敗した。変更の後は、`monitor_transport` の 10 件が通る。
+  - 手元でビルドした rcssserver (develop) と rcssmonitor (offscreen) を、`127.0.0.1` と `localhost` で UDP でつないだ: サーバはモニタの接続を表示し、モニタは専用のポートからサーバのメッセージを受け取る。この環境では `localhost` は `127.0.0.1` だけに解決される。
+  - Qt6 (`build`、Debug) と Qt5 (`build-qt5`、Release) の CMake のビルド: 警告はない。`ctest` は両方で 83 件が通った。OpenGL を使う 5 件はサンドボックスではスキップされた。
+  - 作業ツリーのコピーで、autotools の `make` は警告なくビルドする (Qt5)。
+- Windows 11 での確認 (S14) は、プッシュの後にこのブランチで行う。
+
 ### 4.5 Phase 5: Windows でのネイティブのビルドの試行
 
 #### 4.5.1 設計
@@ -369,3 +381,11 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - 確かめたこと: 両方のビルドの `config.h` と `./bootstrap` の警告の前と後 (S11)、Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 83 件、autotools のビルドと tarball、コマンドラインのヘルプ (4.3.2)。
 
 この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/95 に記録する。秋山が Phase 3 を確認し、Phase 4 の開始を確認してから Phase 4 (§4.4) に進む。
+
+### 2026-12-14: Phase 4 を実装した
+
+- 秋山の指示で Phase 4 を始めた。Phase 2、3 と同じく、ファイルごとに変更を示して確認を受けてから変えた。
+- Phase 4 を実装した (4.4.2)。テストを先に書いた: 変更の前のコードでは、ソケットがデュアルスタックのソケットだったので、IPv4 のテスト (と IPv6 のテスト) が失敗した。
+- 確かめたこと: 変更の前と後のテスト、手元の rcssserver への UDP での接続、Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 83 件、autotools のビルド (4.4.2)。
+
+この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/96 に記録する。その後、秋山がこのブランチで、WSL2 の Ubuntu の rcssmonitor がミラーモードでも NAT モードでもサーバのメッセージを UDP で受け取ることを Windows 11 で確かめる (S14)。結果は計画書と https://github.com/rcsoccersim/rcssmonitor/issues/96 に記録する。
