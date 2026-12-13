@@ -80,6 +80,12 @@
 	  m4/ax_cxx_compile_stdcxx_17.m4. make the key sequences of a
 	  modifier and a key without combining two enums with Qt 5, which
 	  C++20 deprecates (key_sequence() of main_window.cpp).
+	- convert the byte order by rcss/rcg/detail/byteorder.h (std::endian,
+	  not installed) in place of ntohs, htons, ntohl and htonl, without
+	  <arpa/inet.h> and <windows.h>. remove my_ntohs() of disp_holder.cpp,
+	  which was not used. read the negative body angles of pos_t (the
+	  game logs v1 and v2, the monitor protocol v1) as signed values. add
+	  the test rcg_byteorder.
 
 2024-04-27  Hidehisa Akiyama  <hidehisaakiyama@users.noreply.github.com>
 

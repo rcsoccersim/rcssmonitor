@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 作成日 | 2026-12-12 |
-| 最終更新日 | 2026-12-12 |
+| 最終更新日 | 2026-12-13 |
 | 対象 | rcssmonitor develop (7fbe140) |
 | ブランチ | `feature/windows-wsl2` (develop の 7fbe140 から。秋山が GitHub で作る) |
 | 計画 ID | MON-03 |
@@ -16,7 +16,7 @@
 | Phase | 内容 | 実装の記録 | Issue |
 |---|---|---|---|
 | 1 | C++20 (§4.1。D1、D5、S1〜S3) | 4.1.2 (2026-12-12) | https://github.com/rcsoccersim/rcssmonitor/issues/93 |
-| 2 | std::endian によるバイトオーダー (§4.2。D1、S4〜S9) | — | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
+| 2 | std::endian によるバイトオーダー (§4.2。D1、D6、D7、S4〜S9) | 4.2.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
 | 3 | ビルドの使われていない検査 (§4.3。D4、S10、S11) | — | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
 | 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | — | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
 | 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、S15) | — | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
@@ -118,6 +118,8 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | D3 | Issue の項目 4 と 6: WSL2 での初心者向けの手順は、新しい `docs/windows.md` に書く | 2026-12-12 | 計画の草案を作っているとき |
 | D4 | SRV-04 の Phase 4 と同じく、ビルドの検査のうち、結果をどのソースも使わないものをすべて消す | 2026-12-12 | 計画の草案を作っているとき |
 | D5 | CMake も、autotools のビルド (`noext`) と同じく、GNU 拡張なしでコンパイルする (`CMAKE_CXX_EXTENSIONS OFF`、`-std=c++20`)。以前は、CMake は既定により `-std=gnu++17`、autotools は `-std=c++17` だった | 2026-12-12 | Phase 1 の中。2 つのビルドが違う理由を秋山が尋ねた後 |
+| D6 | S5 の名前を名前空間 `rcss::rcg` で使う: `net_to_host16`、`host_to_net16`、`net_to_host32`、`host_to_net32` と、入れ替えの `byteswap16`、`byteswap32`。ヘッダは S4 の `rcss/rcg/byteorder.h` ではなく `rcss/rcg/detail/byteorder.h` とする: インストールしないヘッダを、インストールするヘッダとディレクトリで見分けられるよう、サブディレクトリに置く。同じくインストールしない `rcss/rcg/line_parser.h` は後でそこに移す (§8、`docs/dev/todo.md` の T21) | 2026-12-13 | Phase 2 の初め |
+| D7 | コメントにある ntohs、htons、htonl (§2.3) は、その行ごと消す: デバッグ出力と、`nstonl()` と `nltons()` の以前の実装 | 2026-12-13 | Phase 2 の初め |
 
 ### 3.2 設計上の判断 (Claude)
 
@@ -126,7 +128,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | S1 | 6 つの Phase をこの順にする: C++20 (Phase 1)、バイトオーダー (Phase 2)、使われていない検査 (Phase 3)、ミラーモードでの UDP (Phase 4)、Windows でのネイティブのビルドの試行 (Phase 5)、チュートリアル (Phase 6) | SRV-04 (S1、D4) と同じく、C++20 の失敗とバイトオーダーの失敗を見分けられ、Phase 2 はコードだけを変える。Phase 3 は、Phase 2 で使われなくなる検査も消す。Windows での試行は、ネットワークのヘッダと `windows.h` の検査 (§2.2) がなくなった後に行う。チュートリアルは、Phase 4 と 5 の結果を書けるよう最後にする |
 | S2 | `CMakeLists.txt`: `CMAKE_CXX_STANDARD 20`。`configure.ac`: `AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])`。`m4/ax_cxx_compile_stdcxx_17.m4` と `m4/ax_cxx_compile_stdcxx_14.m4` を消す。`m4/ax_cxx_compile_stdcxx.m4` は serial 18 のまま | rcssserver と同じ (SRV-04 の S4、S5、D7)。最小の変更 |
 | S3 | Qt5 の 19 件の警告 (§2.4) は、抑えずにコードで直す: Qt 5 で 2 つの列挙型を `|` で組み合わせずにキーシーケンスを作る (たとえば修飾キーを `int` に変える、あるいはキーシーケンスを作る関数を 1 つ置く)。ショートカットは変えない | Qt5 のビルド (CI の Qt5 のジョブと autotools) で警告が出てしまう。CI は非推奨の API の使用をエラーにするので、直し方でも使わない |
-| S4 | 変換は新しいヘッダ `rcss/rcg/byteorder.h` に、名前空間 `rcss::rcg` で置き、インストールしない (`rcss/rcg/Makefile.am` の `noinst_HEADERS` に入れ、`install(FILES)` には入れない)。`src/` からは `<rcss/rcg/byteorder.h>` として読み込む | 変換はゲームログのライブラリに属する。インストールするヘッダは変わらないので、librcssrcg を使うプログラムは C++20 に移らなくてよい |
+| S4 | 変換は新しいヘッダ `rcss/rcg/byteorder.h` に、名前空間 `rcss::rcg` で置き、インストールしない (`rcss/rcg/Makefile.am` の `noinst_HEADERS` に入れ、`install(FILES)` には入れない)。`src/` からは `<rcss/rcg/byteorder.h>` として読み込む。Phase 2 の初めに D6 で変えた (2026-12-13): `rcss/rcg/detail/byteorder.h` | 変換はゲームログのライブラリに属する。インストールするヘッダは変わらないので、librcssrcg を使うプログラムは C++20 に移らなくてよい |
 | S5 | 関数は ntohs、htons、ntohl、htonl と同じ型にする: `std::uint16_t net_to_host16( std::uint16_t )`、`std::uint16_t host_to_net16( std::uint16_t )`、`std::uint32_t net_to_host32( std::uint32_t )`、`std::uint32_t host_to_net32( std::uint32_t )`。すべて `constexpr`。rcssserver と違い、`Int16` と `Int32` を受け取って返すのではない | 結果が符号なしであることに頼る呼び出し元がある (§2.3)。型が同じなら、どの呼び出しも値を保ち、変更は名前だけになる。rcssserver は書くだけで、呼び出し元は `int` の値や列挙型を渡す (SRV-04 の S8) |
 | S6 | SRV-04 の S9、S10 と同じ: `if constexpr ( std::endian::native == std::endian::big )` ならそのまま返し、そうでなければシフトによる `byteswap16()` と `byteswap32()` で入れ替える。`static_assert` でホストがビッグエンディアンかリトルエンディアンであることを求める。`static_assert` で、変換した値のバイトを `std::bit_cast` で両方向に確かめる | ミックスエンディアンのホストは、誤って変換するのではなく、対応しない。確認はどのコンパイラのどのビルドでも行われる |
 | S7 | Phase 2 で `pos_t` の角度 (§2.3) を直す: 符号つきの 16 ビットの値として読む。テストで負の角度を確かめ、NEWS で修正を伝える | サーバは角度を符号つきの値で書く。修正する行は Phase 2 でどのみち変え、Phase 2 のテストも同じフィールドを読む |
@@ -146,7 +148,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 
 ### 3.3 Phase の初めに決めること
 
-- Phase 2: ヘッダと関数の名前 (案: S4、S5)。コメントにある ntohs、htons、htonl をどうするか (§2.3)。
+- Phase 2: ヘッダと関数の名前 (案: S4、S5)。コメントにある ntohs、htons、htonl をどうするか (§2.3)。Phase 2 の初めに決めた (2026-12-13): D6 と D7。
 - Phase 3: コメントにした検査 (§2.5) と `m4/ax_boost_*.m4` も消すか。`src/options.cpp` の、コンパイルされることのない Boost.ProgramOptions のコード (§2.5) を消すか。
 - Phase 5: Windows でのツールチェイン (案: S15)。試行の後: rcssmonitor が Windows でのネイティブのビルドに対応するか、それに伴って何をするか (`src/rcssmonitor.rc` のアイコンをビルドに入れる、`Q_OS_WIN` の設定ファイル、文書、Windows の CI のジョブ)。難しそうなら、Windows 向けのコードは未サポートのまま残す (D2)。
 
@@ -188,6 +190,24 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - `arpa/inet.h` と `windows.h` の検査は Phase 3 まで残す (S1)。
 - `test/test_rcg_byteorder.cpp` と `test/CMakeLists.txt` (S9)。
 - NEWS (角度の修正) と ChangeLog (S16)。
+
+#### 4.2.2 実装 (2026-12-13)
+
+- `rcss/rcg/detail/byteorder.h` (D6、S4〜S6): シフトによる `byteswap16()` と `byteswap32()`、ntohs、htons、ntohl、htonl と同じ型の `net_to_host16()`、`host_to_net16()`、`net_to_host32()`、`host_to_net32()`。`if constexpr ( std::endian::native == std::endian::big )` を使い、すべて `constexpr` で、名前空間は `rcss::rcg`。ホストのバイトオーダーの `static_assert` と、変換した値のバイトを `std::bit_cast` で両方向に確かめる 4 つの `static_assert`。コメントでこの計画と T19 を指す。`rcss/rcg/Makefile.am` の `noinst_HEADERS` に入れ、インストールしない。
+- 呼び出しを名前だけで置き換えた (S5)。6 つのファイルで 76 か所: `rcss/rcg/util.cpp` (58)、`rcss/rcg/handler.cpp` (6)、`rcss/rcg/parser_v2.cpp` (4)、`rcss/rcg/parser_v3.cpp` (4)、`rcss/rcg/types.cpp` (2)、`src/rcg_handler.cpp` (2)。これらのファイルは `detail/byteorder.h` (`src/` では `rcss/rcg/detail/byteorder.h`) を読み込み、`<arpa/inet.h>` と `<windows.h>` を読み込まなくなった。一方の向きの関数を他方の向きに使っていたところは、値は同じまま、向きに合う名前にした: `convert( PlayerT, player_t )` で `player_t` を書く `ntohs()` は `host_to_net16()` に、パーサ v2 と v3 で読んだ未知のモードを表示する `htons()` は `net_to_host16()` にした。
+- `src/disp_holder.cpp`: どこからも呼ばれない `my_ntohs()` を、`HAVE_NETINET_IN_H` と `HAVE_WINDOS_H` の条件、`<QtEndian>`、`<arpa/inet.h>`、`<windows.h>` とともに消した (S8、Issue の項目 2)。
+- `rcss/rcg/util.cpp`: `convert( pos_t, PlayerT )` で、`pos_t` の角度を符号つきの 16 ビットの値として読む (S7)。
+- コメントの 3 行を消した (D7)。
+- `test/test_rcg_byteorder.cpp` (テスト `rcg_byteorder`。S9 (1)): ビッグエンディアンのバイトを手で書き (`be16()`、`be32()`)、書き出したバイトは 16 進で比べる。変更の前に書いた `scalars16` と `scalars32` (`rcss/rcg/util.h` の関数)、`posToPlayer`、`negativeAngle`、`playerToPlayer`、`playerToBytes`、`showTime`、`team`、`playerParams` (`convert()`、`TeamT`、`PlayerParamT`、`to_string()`)。変更の後に足した `functions` (新しいヘッダの関数)。
+- NEWS: 角度の修正の項目。ChangeLog: 20.0.0 の項に項目を足した (S16)。
+- コミットの前に確かめたこと (Ubuntu 24.04、GCC 13.3):
+  - 変更の前のコードでのテスト `rcg_byteorder`: 10 件が通り、`negativeAngle` が失敗した (角度 −90 が 65446 と読まれた)。変更の後はすべて通る。
+  - ヘッダの下書きを ntohs、htons、ntohl、htonl と比べた: 16 ビットのすべての値 (符号つきのフィールドとして渡す場合も) と、32 ビットの境界の値と 1,000 万個の乱数の値で同じ。結果の型も同じ。`-O2` では `rolw $8` と `bswap` になる。`-Wconversion -Wsign-conversion -Wpedantic` で警告がない。`-std=c++17` ではコンパイルできない (S4 のとおり)。
+  - S9 (2) の比較: 手元でビルドした rcssserver (develop) に、rcssserver の `.tmp/s12_run.py` で試合をさせて書かせたゲームログ v1、v2、v3 (418,608、63,331、286,818 バイト) と、プロトコル v1 と v2 のモニタへのパケット (298 と 318 個) を、変更の前と後の librcssrcg で読み、`.tmp/` のプログラムですべての値を出力した。ゲームログ v3 とモニタプロトコル v2 は同じ。ゲームログ v1 と v2、モニタプロトコル v1 は、負になる選手の向きだけが違う (2,178、2,178、2,717 行。−176〜−1 度)。変更の前は 65536 足した値として読まれていた。
+  - Qt6 (`build`、Debug) と Qt5 (`build-qt5`、Release) の CMake のビルド: 警告はない。`ctest` は両方で 83 件 (`rcg_byteorder` を含む) が通った。OpenGL を使う 5 件はサンドボックスではスキップされた。
+  - 作業ツリーのコピーで、`./bootstrap` は前と同じ警告だけを出し、`make` は警告なくビルドした (Qt5)。`make dist` の tarball に `rcss/rcg/detail/byteorder.h` がある。
+  - CMake のビルドは `rcss/rcg` の 9 つのヘッダをインストールし、`detail/` は入らない。それらは `-std=c++17` でコンパイルできる。
+  - ソース (`src`、`rcss`、`test`。サードパーティのコードは除く) に、ntohs、htons、ntohl、htonl、`<arpa/inet.h>`、`<windows.h>`、`HAVE_ARPA_INET_H`、`HAVE_WINDOWS_H`、`HAVE_NETINET_IN_H`、`HAVE_WINDOS_H` はない。`arpa/inet.h` と `windows.h` の検査は Phase 3 までビルドに残る。
 
 ### 4.3 Phase 3: ビルドの使われていない検査
 
@@ -235,7 +255,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | # | 作業 | 完了条件 |
 |---|---|---|
 | 1 | §4.1: `CMakeLists.txt` と `configure.ac` の C++20、2 つの m4 のファイルの削除、19 件の警告、`README.md`、`docs/build.md`、NEWS、ChangeLog | 手元で、Qt6 と Qt5 の CMake のビルドと autotools のビルドが警告を出さず、テストが通る。CI のすべてのジョブが通る |
-| 2 | §4.2: `rcss/rcg/byteorder.h`、ntohs、htons、ntohl、htonl の代わりにそれを使うこと、include と `my_ntohs()` の削除、角度の修正、テスト、NEWS、ChangeLog | 新しいテストが通り、変更の前のコードでは負の角度だけで失敗した。ゲームログ v1〜v3 から読む値が、v1 と v2 の負の角度を除いて、変更の前と後で同じ (S9)。ビルドが新しい警告を出さず、テストが通る。CI のすべてのジョブが通る |
+| 2 | §4.2: `rcss/rcg/detail/byteorder.h` (D6)、ntohs、htons、ntohl、htonl の代わりにそれを使うこと、include と `my_ntohs()` の削除、角度の修正、テスト、NEWS、ChangeLog | 新しいテストが通り、変更の前のコードでは負の角度だけで失敗した。ゲームログ v1〜v3 から読む値が、v1 と v2 の負の角度を除いて、変更の前と後で同じ (S9)。ビルドが新しい警告を出さず、テストが通る。CI のすべてのジョブが通る |
 | 3 | §4.3: 使われていない検査の削除、ChangeLog | 両方のビルドの `config.h` が、消した検査のマクロだけで違い、`./bootstrap` が新しい警告を出さない (S11)。ビルドが新しい警告を出さず、テストが通る。CI のすべてのジョブが通る |
 | 4 | §4.4: UDP のアドレスとソケット、テスト、NEWS、ChangeLog | テストが通り、IPv4 のテストは変更の前のコードでは失敗した。秋山が Windows 11 で、Ubuntu の rcssmonitor がミラーモードでも NAT モードでも UDP で受け取ることを見た (S14)。CI のすべてのジョブが通る |
 | 5 | §4.5: Windows でのネイティブのビルドの試行と、決めた修正 | 秋山がビルドを試し、§3.3 のとおり決めた。結果と決定が計画書にある。コードを変えたなら、ビルドが新しい警告を出さず、テストが通り、CI のすべてのジョブが通る |
@@ -263,7 +283,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `README.md` | 1、6 | C++20 (1)。`docs/windows.md` へのリンク (6) |
 | `docs/build.md` | 1、6 | C++20 (1)。`docs/windows.md` へのリンク (6) |
 | `NEWS`、`ChangeLog` | 1、2、3、4、6 | S16 の項目 |
-| `rcss/rcg/byteorder.h` | 2 | 新規 |
+| `rcss/rcg/detail/byteorder.h` (D6) | 2 | 新規 |
 | `rcss/rcg/util.cpp`、`rcss/rcg/handler.cpp`、`rcss/rcg/parser_v2.cpp`、`rcss/rcg/parser_v3.cpp`、`rcss/rcg/types.cpp`、`src/rcg_handler.cpp`、`src/disp_holder.cpp` | 2 | ntohs などの代わりの関数と include。`my_ntohs()` (`src/disp_holder.cpp`)。角度 (`rcss/rcg/util.cpp`) |
 | `rcss/rcg/Makefile.am` | 2 | 新しいヘッダを `noinst_HEADERS` に |
 | `test/test_rcg_byteorder.cpp`、`test/CMakeLists.txt` | 2 | 新しいテスト |
@@ -275,13 +295,14 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `docs/windows.md` | 6 | 新規 |
 | `Makefile.am` | 6 | `docs/windows.md` を `EXTRA_DIST` に |
 | `docs/dev/release.md`、`docs/dev/release_ja.md` | 6 | apt のコマンドの確認 |
-| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、5 | T19 と T20 (§8)。Phase 5 で後に回すもの |
+| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、5 | T19 と T20 (§8)。T21 (2、§8)。Phase 5 で後に回すもの |
 
 ## 8. 対象外
 
 - C++23 に移った後に、このリポジトリの入れ替えの代わりに `std::byteswap` を使うこと。`docs/dev/todo.md` に記録した (T19)。
 - `rcss/rcg/types.h` の `UInt32` が、符号なしではなく `std::int32_t` であること (§2.3)。直すと、インストールするヘッダと、その型のフィールドの値が変わる。`docs/dev/todo.md` に記録した (T20)。
 - Windows でのネイティブのビルドへの対応と、Windows の CI のジョブ: Phase 5 の試行の後に決める (§3.3)。そこで後に回すものは `docs/dev/todo.md` に記録する。
+- インストールしない `rcss/rcg/line_parser.h` を、`rcss/rcg/detail/byteorder.h` (D6) と同じく `rcss/rcg/detail/` に移すこと。`docs/dev/todo.md` に記録した (T21)。
 
 ## 9. 記録
 
@@ -312,3 +333,12 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - 確かめたこと: Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 82 件、autotools のビルド (4.1.2)。
 
 この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/93 に記録する。秋山が Phase 1 を確認し、Phase 2 の開始を確認してから Phase 2 (§4.2) に進む。
+
+### 2026-12-13: Phase 2 を実装した
+
+- 秋山の指示で Phase 2 を始めた。この Phase のチャットでは、変更の前に変更箇所を示すよう秋山が求めたので、ファイルごとに変更を示して確認を受けた。
+- Phase 2 の初めに決めた: D6 と D7 (秋山)。D6 でヘッダを `rcss/rcg/detail/` に置いたのは、インストールしないヘッダを一般にどう見分けるかを秋山が尋ねた後。§8 の T21 を `docs/dev/todo.md` と `todo_ja.md` に記録し、T19 のヘッダの場所を直した。
+- Phase 2 を実装した (4.2.2)。テストを先に書き、変更の前のコードでは負の角度だけで失敗した。サーバのゲームログ v1 では、負の向きの 2,178 行が 65536 足した値として読まれていた (S7)。
+- 確かめたこと: ヘッダの下書きと ntohs などの比較、S9 (2) の比較、Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 83 件、autotools のビルドと tarball、インストールするヘッダの C++17 でのコンパイル (4.2.2)。
+
+この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/94 に記録する。秋山が Phase 2 を確認し、Phase 3 の開始を確認してから Phase 3 (§4.3) に進む。

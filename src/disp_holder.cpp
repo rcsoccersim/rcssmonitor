@@ -44,17 +44,6 @@
 #include <rcss/rcg/parser_v4.h>
 #include <rcss/rcg/parser_simdjson.h>
 
-#ifdef HAVE_ARPA_INET_H
-#include <arpa/inet.h>
-#endif
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
-
-#if !defined(HAVE_NETINET_IN_H) && !defined(HAVE_WINDOWS_H)
-#include <QtEndian>
-#endif
-
 #include <algorithm>
 #include <iterator>
 #include <iostream>
@@ -73,17 +62,6 @@ namespace {
 //           return lhs->show_.time_ < rhs;
 //       }
 // };
-
-inline
-rcss::rcg::Int16
-my_ntohs( const rcss::rcg::Int16 val )
-{
-#if defined(HAVE_NETINET_IN_H) || defined(HAVE_WINDOS_H)
-    return static_cast< rcss::rcg::Int16 >( ntohs( val ) );
-#else
-    return qFromBigEndian( val );
-#endif
-}
 
 /*!
   \brief erase the entries before the given time from a map keyed by time.

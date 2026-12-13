@@ -125,6 +125,10 @@
 
   * Fix the reception of UDP messages of 8192 bytes or longer.
 
+  * Fix the negative body angles of the players in the game logs v1
+    and v2 and in the monitor protocol v1: they were read as 65536 plus
+    the angle, and the players were drawn 16 degrees off.
+
 [19.0.1]
   * Fix defects in text drawing.
 

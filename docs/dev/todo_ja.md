@@ -61,8 +61,9 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
 | T16 | 2D の実装の整理: (1) `src/` を役割ごとのサブディレクトリにする (例: `model`、`geom`、`view`、`view2d`、`view3d`、`app`)。依存の向きをテストで守らせる。(2) `Options` を分け、モデルとビューを分ける | 3D 表示の対象外 (2026-11-17、ユーザ) | 大 | 未着手。計画書を作る |
-| T19 | `rcss/rcg/byteorder.h` の入れ替えの代わりに `std::byteswap` (C++23) を使う | [Windows と WSL2 の計画の対象外](../plan/2026-12-12-00_windows-wsl2_ja.md) (§8) | 小 | 未着手。rcssmonitor が C++23 に移った後 |
+| T19 | `rcss/rcg/detail/byteorder.h` の入れ替えの代わりに `std::byteswap` (C++23) を使う | [Windows と WSL2 の計画の対象外](../plan/2026-12-12-00_windows-wsl2_ja.md) (§8) | 小 | 未着手。rcssmonitor が C++23 に移った後 |
 | T20 | `rcss/rcg/types.h` の `UInt32` が、符号なしではなく `std::int32_t` である。`std::uint32_t` にすると、インストールするヘッダと、その型のフィールド (たとえば `ShowInfoT::time_`) の値が変わる | Windows と WSL2 の計画の対象外 (§2.3、§8) | 小 | 未決: librcssrcg の利用者を考えて、変えるかを決める |
+| T21 | インストールしない `rcss/rcg/line_parser.h` を、`rcss/rcg/detail/byteorder.h` と同じく `rcss/rcg/detail/` に移し、インストールしないヘッダをディレクトリでインストールするヘッダと見分けられるようにする | Windows と WSL2 の計画の対象外 (§8) | 小 | 未着手 |
 
 ### 1.5 音
 

@@ -61,8 +61,9 @@ The list of the work not done yet in the whole of rcssmonitor, gathered from wha
 | # | Item | Origin | Size | State |
 |---|---|---|---|---|
 | T16 | Tidying the 2D implementation: (1) `src/` into subdirectories by role (e.g. `model`, `geom`, `view`, `view2d`, `view3d`, `app`), with the direction of the dependencies kept by a test; (2) `Options` divided, separating the model and the view | out of scope of the 3D view (2026-11-17, the user) | Large | Not started. A plan is written |
-| T19 | `std::byteswap` (C++23) in place of the swaps of `rcss/rcg/byteorder.h` | [out of scope of the plan of Windows and WSL2](../plan/2026-12-12-00_windows-wsl2.md) (§8) | Small | Not started. After rcssmonitor moves to C++23 |
+| T19 | `std::byteswap` (C++23) in place of the swaps of `rcss/rcg/detail/byteorder.h` | [out of scope of the plan of Windows and WSL2](../plan/2026-12-12-00_windows-wsl2.md) (§8) | Small | Not started. After rcssmonitor moves to C++23 |
 | T20 | `UInt32` of `rcss/rcg/types.h` is `std::int32_t`, not unsigned. Making it `std::uint32_t` changes an installed header and the values of the fields of that type (e.g. `ShowInfoT::time_`) | out of scope of the plan of Windows and WSL2 (§2.3, §8) | Small | Undecided: whether to change it, with the users of librcssrcg in mind |
+| T21 | Move `rcss/rcg/line_parser.h`, which is not installed, into `rcss/rcg/detail/`, as `rcss/rcg/detail/byteorder.h`, so that the headers not installed are told from the installed ones by the directory | out of scope of the plan of Windows and WSL2 (§8) | Small | Not started |
 
 ### 1.5 Sound
 

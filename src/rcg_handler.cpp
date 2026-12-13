@@ -36,19 +36,13 @@
 
 #include "rcg_handler.h"
 
+#include "rcss/rcg/detail/byteorder.h"
 #include "rcss/rcg/util.h"
 #include "disp_holder.h"
 
 #include <iostream>
 
 #include <QtWidgets>
-
-#ifdef HAVE_ARPA_INET_H
-#include <arpa/inet.h>
-#endif
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
 
 namespace {
 
@@ -158,7 +152,7 @@ bool
 RCGHandler::handleDraw( const int time,
                         const rcss::rcg::drawinfo_t & draw )
 {
-    switch ( ntohs( draw.mode ) ) {
+    switch ( rcss::rcg::net_to_host16( draw.mode ) ) {
     case rcss::rcg::DrawClear:
         M_holder.handleDrawClear( time );
         return true;
@@ -185,7 +179,7 @@ RCGHandler::handleDraw( const int time,
                                                    draw.object.linfo.color ) );
         return true;
     default:
-        std::cerr << "(RCGHandler::handleDraw) Unknown draw mode " << ntohs( draw.mode )
+        std::cerr << "(RCGHandler::handleDraw) Unknown draw mode " << rcss::rcg::net_to_host16( draw.mode )
                   << std::endl;
         return false;
     }
