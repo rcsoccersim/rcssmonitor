@@ -17,7 +17,7 @@
 |---|---|---|---|
 | 1 | C++20 (§4.1。D1、D5、S1〜S3) | 4.1.2 (2026-12-12) | https://github.com/rcsoccersim/rcssmonitor/issues/93 |
 | 2 | std::endian によるバイトオーダー (§4.2。D1、D6、D7、S4〜S9) | 4.2.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
-| 3 | ビルドの使われていない検査 (§4.3。D4、S10、S11) | — | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
+| 3 | ビルドの使われていない検査 (§4.3。D4、D8、D9、S10、S11) | 4.3.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
 | 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | — | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
 | 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、S15) | — | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
 | 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、S17〜S19) | — | https://github.com/rcsoccersim/rcssmonitor/issues/98 |
@@ -120,6 +120,8 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | D5 | CMake も、autotools のビルド (`noext`) と同じく、GNU 拡張なしでコンパイルする (`CMAKE_CXX_EXTENSIONS OFF`、`-std=c++20`)。以前は、CMake は既定により `-std=gnu++17`、autotools は `-std=c++17` だった | 2026-12-12 | Phase 1 の中。2 つのビルドが違う理由を秋山が尋ねた後 |
 | D6 | S5 の名前を名前空間 `rcss::rcg` で使う: `net_to_host16`、`host_to_net16`、`net_to_host32`、`host_to_net32` と、入れ替えの `byteswap16`、`byteswap32`。ヘッダは S4 の `rcss/rcg/byteorder.h` ではなく `rcss/rcg/detail/byteorder.h` とする: インストールしないヘッダを、インストールするヘッダとディレクトリで見分けられるよう、サブディレクトリに置く。同じくインストールしない `rcss/rcg/line_parser.h` は後でそこに移す (§8、`docs/dev/todo.md` の T21) | 2026-12-13 | Phase 2 の初め |
 | D7 | コメントにある ntohs、htons、htonl (§2.3) は、その行ごと消す: デバッグ出力と、`nstonl()` と `nltons()` の以前の実装 | 2026-12-13 | Phase 2 の初め |
+| D8 | Phase 3 では、コメントにした検査 (§2.5: `configure.ac` の `LT_PREREQ`、古い `AM_INIT_AUTOMAKE`、`AC_CHECK_LIB([z], [deflate])`、Boost の節。`CMakeLists.txt` の Boost の節) と、そのコメントの中でだけマクロが使われていた `m4/ax_boost_base.m4`、`m4/ax_boost_program_options.m4`、`m4/ax_boost_system.m4` も消す | 2026-12-13 | Phase 3 の初め |
+| D9 | Phase 3 では、`src/options.cpp` の、コンパイルされることのない Boost.ProgramOptions によるコマンドラインの解析 (§2.5) も、`USE_Q_COMMAND_LINE_PARSER` とともに消し、QCommandLineParser を条件なしで使う。QCommandLineParser を常に使えると想定してよいかを秋山が尋ねた: Qt 5.2 から Qt Core にあり、rcssmonitor は Qt 5.15 か Qt 6.4 を求める。これまでのどのビルドもすでに使っており、`src/export_batch.cpp` は条件なしで使う。Ubuntu の Qt 5 と Qt 6 にはある (`QT_FEATURE_commandlineparser`)。Boost による解析には、オプションのおよそ半分 (書き出し、Live Delay、3D 表示など) がなかった | 2026-12-13 | Phase 3 の初め |
 
 ### 3.2 設計上の判断 (Claude)
 
@@ -149,7 +151,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 ### 3.3 Phase の初めに決めること
 
 - Phase 2: ヘッダと関数の名前 (案: S4、S5)。コメントにある ntohs、htons、htonl をどうするか (§2.3)。Phase 2 の初めに決めた (2026-12-13): D6 と D7。
-- Phase 3: コメントにした検査 (§2.5) と `m4/ax_boost_*.m4` も消すか。`src/options.cpp` の、コンパイルされることのない Boost.ProgramOptions のコード (§2.5) を消すか。
+- Phase 3: コメントにした検査 (§2.5) と `m4/ax_boost_*.m4` も消すか。`src/options.cpp` の、コンパイルされることのない Boost.ProgramOptions のコード (§2.5) を消すか。Phase 3 の初めに決めた (2026-12-13): D8 と D9。
 - Phase 5: Windows でのツールチェイン (案: S15)。試行の後: rcssmonitor が Windows でのネイティブのビルドに対応するか、それに伴って何をするか (`src/rcssmonitor.rc` のアイコンをビルドに入れる、`Q_OS_WIN` の設定ファイル、文書、Windows の CI のジョブ)。難しそうなら、Windows 向けのコードは未サポートのまま残す (D2)。
 
 ## 4. 設計
@@ -217,6 +219,21 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - `configure.ac`、`CMakeLists.txt`、`cmake-config.h.in`、`m4/qt.m4`: S10 のとおり。空になる節の見出しも消す。
 - コメントにした検査、`m4/ax_boost_*.m4`、`src/options.cpp` の Boost.ProgramOptions のコード: Phase の初めに決めたとおり。
 - ChangeLog (S16)。利用者に見える変更はないので、NEWS は変えない。
+
+#### 4.3.2 実装 (2026-12-13)
+
+- Phase の初めの S10 の検索: Phase 2 の後、`HAVE_ARPA_INET_H` と `HAVE_WINDOWS_H` は `CMakeLists.txt` と `cmake-config.h.in` にだけ、`HAVE_BOOST_PROGRAM_OPTIONS` は `src/options.cpp` (D9)、`CMakeLists.txt` のコメント、`m4/ax_boost_program_options.m4` にだけある。消す検査のほかのマクロは、§2.5 のとおり、どのファイルも使わない。
+- `configure.ac` (D4、D8、S10): `AC_CHECK_HEADERS([arpa/inet.h])`、`AC_HEADER_STDBOOL`、`AC_C_INLINE`、`AC_C_CONST`、`AC_TYPE_INT16_T`、`AC_TYPE_INT32_T`、`AC_TYPE_SIZE_T`、`AC_HEADER_TIME`、`AC_TYPE_UINT16_T`、`AC_TYPE_UINT32_T`、`AC_FUNC_ERROR_AT_LINE`、`AC_CHECK_FUNCS([memset rint strtol pow sqrt])` を 3 つの節の見出しとともに消し、コメントにした検査 (`LT_PREREQ`、古い `AM_INIT_AUTOMAKE`、`AC_CHECK_LIB([z], [deflate])`、Boost の節) も消した。プログラム、libtool、ライブラリ (`AC_CHECK_LIB([m], [cos])`、`AX_CHECK_ZLIB`、libdeflate)、`AX_HAVE_QT`、`AX_CXX_COMPILE_STDCXX`、Qt WebSockets と Qt Multimedia の検査は残る。
+- `CMakeLists.txt`: ヘッダの検査の節 (`include(CheckIncludeFileCXX)` と、`windows.h` と `arpa/inet.h` の検査) と、コメントにした Boost の節を消した。`cmake-config.h.in`: `HAVE_WINDOWS_H` と `HAVE_ARPA_INET_H` を消した。
+- `m4/qt.m4` (S10) と、`m4/ax_boost_base.m4`、`m4/ax_boost_program_options.m4`、`m4/ax_boost_system.m4` (D8) を消した。`m4/` には `ax_check_zlib.m4`、`ax_cxx_compile_stdcxx.m4`、`ax_have_qt.m4` が残る。
+- `src/options.cpp` (D9): `USE_Q_COMMAND_LINE_PARSER` とその条件、`<boost/program_options.hpp>` の include、Boost 用の補助関数 (`std::string` を返す `to_onoff()` と `to_string()`)、`Options::parseCmdLine()` の Boost による解析 (240 行) を消した: 272 行を消した。`<QCommandLineParser>` は Qt のほかのヘッダと並べて読み込む。これまでコンパイルされていたコードは変わらない。
+- ChangeLog: 20.0.0 の項に項目を足した (S16)。NEWS は変えない。
+- コミットの前に確かめたこと (Ubuntu 24.04、GCC 13.3) (S11):
+  - Qt6 と Qt5 の CMake のビルドの `config.h` は、前と比べて `HAVE_ARPA_INET_H` と `HAVE_WINDOWS_H` だけが違う (定義されたマクロは前 8 個、後 7 個)。
+  - 作業ツリーのコピーで、autotools の `config.h` は、前と比べて消した検査のマクロだけが違う: `HAVE_ARPA_INET_H`、`HAVE_MEMSET`、`HAVE_POW`、`HAVE_RINT`、`HAVE_SQRT`、`HAVE_STRTOL`、`HAVE_STDBOOL_H`、`HAVE__BOOL`、`HAVE_SYS_TIME_H`、`TIME_WITH_SYS_TIME` と、`_UINT32_T`、`const`、`inline`、`int16_t`、`int32_t`、`size_t`、`uint16_t`、`uint32_t` の未定義の行 (定義されたマクロは前 35 個、後 25 個)。`./bootstrap` は警告を出さない: `AC_HEADER_TIME` の警告が消えた。`make` は警告なくビルドし (Qt5)、`make dist` は tarball を作る。
+  - Qt6 (`build`、Debug) と Qt5 (`build-qt5`、Release) の CMake のビルド: 警告はない。`ctest` は両方で 83 件が通った。OpenGL を使う 5 件はサンドボックスではスキップされた。
+  - `rcssmonitor --version` と `--help` は前と同じく動く (ヘルプのオプションは 100 行)。
+  - ビルドのファイルとソースに、`USE_Q_COMMAND_LINE_PARSER`、`HAVE_BOOST_PROGRAM_OPTIONS`、Boost はない。
 
 ### 4.4 Phase 4: WSL のミラーモードでの UDP
 
@@ -288,7 +305,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `rcss/rcg/Makefile.am` | 2 | 新しいヘッダを `noinst_HEADERS` に |
 | `test/test_rcg_byteorder.cpp`、`test/CMakeLists.txt` | 2 | 新しいテスト |
 | `cmake-config.h.in`、`m4/qt.m4` | 3 | 消した検査の行。`m4/qt.m4` は削除 |
-| `m4/ax_boost_*.m4`、`src/options.cpp` | 3 | Phase 3 の初めに決めたとおり |
+| `m4/ax_boost_*.m4`、`src/options.cpp` | 3 | `m4/ax_boost_*.m4` は削除 (D8)。Boost.ProgramOptions のコード (D9) |
 | `src/udp_monitor_transport.cpp` | 4 | アドレスとソケット |
 | `test/test_monitor_transport.cpp` | 4 | UDP のテスト |
 | (Phase 5 で決めたとおり) | 5 | ネイティブのビルドの修正 |
@@ -342,3 +359,13 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - 確かめたこと: ヘッダの下書きと ntohs などの比較、S9 (2) の比較、Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 83 件、autotools のビルドと tarball、インストールするヘッダの C++17 でのコンパイル (4.2.2)。
 
 この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/94 に記録する。秋山が Phase 2 を確認し、Phase 3 の開始を確認してから Phase 3 (§4.3) に進む。
+
+### 2026-12-13: Phase 3 を実装した
+
+- 秋山の指示で Phase 3 を始めた。Phase 2 と同じく、ファイルごとに変更を示して確認を受けてから変えた。
+- Phase 3 の初めに決めた: D8 と D9 (秋山)。D9 は、QCommandLineParser を常に使えると想定してよいかを秋山が尋ねた後。
+- `AC_TYPE_INT16_T` などを消してよいかを秋山が尋ねた: 対応する環境では何も定義せず、コードは `<cstdint>` の `std::int16_t` を使う。検査に落ちる環境では、型 (と `const`、`inline`) を `config.h` でマクロとして定義し、C++ を壊す (§2.5)。
+- Phase 3 を実装した (4.3.2)。
+- 確かめたこと: 両方のビルドの `config.h` と `./bootstrap` の警告の前と後 (S11)、Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 83 件、autotools のビルドと tarball、コマンドラインのヘルプ (4.3.2)。
+
+この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/95 に記録する。秋山が Phase 3 を確認し、Phase 4 の開始を確認してから Phase 4 (§4.4) に進む。

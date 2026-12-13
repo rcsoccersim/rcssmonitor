@@ -86,6 +86,13 @@
 	  which was not used. read the negative body angles of pos_t (the
 	  game logs v1 and v2, the monitor protocol v1) as signed values. add
 	  the test rcg_byteorder.
+	- remove the checks of the builds whose results no source uses: the
+	  checks of headers (arpa/inet.h, windows.h), types, compiler
+	  characteristics and functions of configure.ac, the checks of
+	  headers of CMakeLists.txt, the checks of Boost commented out, and
+	  m4/qt.m4 and m4/ax_boost_*.m4. remove the parser of the command
+	  line by Boost.ProgramOptions of options.cpp, which was never
+	  compiled: QCommandLineParser is always used.
 
 2024-04-27  Hidehisa Akiyama  <hidehisaakiyama@users.noreply.github.com>
 

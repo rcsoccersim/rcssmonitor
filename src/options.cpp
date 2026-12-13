@@ -42,16 +42,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFontMetrics>
-
-#define USE_Q_COMMAND_LINE_PARSER
-
-#ifdef USE_Q_COMMAND_LINE_PARSER
-#  include <QCommandLineParser>
-#else
-#  ifdef HAVE_BOOST_PROGRAM_OPTIONS
-#  include <boost/program_options.hpp>
-#  endif
-#endif
+#include <QCommandLineParser>
 
 #include <algorithm>
 #include <iostream>
@@ -139,8 +130,6 @@ const char * const TRANSPORT_NAMES = "udp or tcp (ws is not available in this bu
 #define WHISTLE_AVAILABILITY " (not available in this build: no Qt Multimedia)"
 #endif
 
-#ifdef USE_Q_COMMAND_LINE_PARSER
-
 inline
 QString
 to_onoff( const bool val )
@@ -173,26 +162,6 @@ to_bool( const QString & str,
         ? false
         : default_value;
 }
-
-#else
-
-inline
-std::string
-to_onoff( const bool val )
-{
-    return val ? std::string( "on" ) : std::string( "off" );
-}
-
-inline
-std::string
-to_string( const double & val,
-           const double prec = 0.001 )
-{
-    std::ostringstream os;
-    os << rint( val / prec ) * prec;
-    return os.str();
-}
-#endif
 
 }
 
@@ -1441,7 +1410,6 @@ bool
 Options::parseCmdLine( int argc,
                        char ** argv )
 {
-#ifdef USE_Q_COMMAND_LINE_PARSER
     (void)argc;
     (void)argv;
 
@@ -2108,246 +2076,6 @@ Options::parseCmdLine( int argc,
     if ( parser.isSet( opt_team_graphic_scale ) ) M_team_graphic_scale = parser.value( opt_team_graphic_scale ).toDouble();
 
     checkConsistensy();
-
-#elif defined(HAVE_BOOST_PROGRAM_OPTIONS)
-
-    namespace po = boost::program_options;
-
-    std::string geometry;
-//     std::string canvas_size;
-    std::string server_transport = monitor_transport_type_name( M_server_transport ).toStdString();
-
-    po::options_description visibles( "Allowed options:" );
-
-    visibles.add_options()
-        ( "help,h",
-          "print this message." )
-        ( "version,v",
-          "print version information." )
-        // monitor options
-        ( "connect,c",
-          po::bool_switch( &M_connect )->default_value( M_connect ),
-          "connect to the soccer server." )
-        ( "server-host",
-          po::value< std::string >( &M_server_host )->default_value( M_server_host ),
-          "set host name or ip address where the soccer server is running." )
-        ( "server-port",
-          po::value< int >( &M_server_port )->default_value( M_server_port ),
-          "set port number of the soccer server: server::port for udp, server::tcp_port for tcp, or server::ws_port for ws." )
-        ( "server-transport",
-          po::value< std::string >( &server_transport )->default_value( server_transport ),
-          ( std::string( "set the transport to connect to the soccer server: " ) + TRANSPORT_NAMES
-            + ". tcp and ws require the client version 3 or later, or -1." ).c_str() )
-        ( "server-ws-path",
-          po::value< std::string >( &M_server_ws_path )->default_value( M_server_ws_path ),
-          "set the request path for the WebSocket transport: /monitor or /player." )
-        ( "client-version",
-          po::value< int >( &M_client_version )->default_value( M_client_version ),
-          "set a monitor client protocol version. -1 means the JSON format." )
-        ( "timer-interval",
-          po::value< int >( &M_timer_interval )->default_value( M_timer_interval ),
-          "set the default timer interval [ms] for replaying a game log file." )
-        ( "auto-quit-mode",
-          po::value< bool >( &M_auto_quit_mode )->default_value( M_auto_quit_mode, to_onoff( M_auto_quit_mode ) ),
-          "enable automatic quit mode." )
-        ( "auto-quit-wait",
-          po::value< int >( &M_auto_quit_wait )->default_value( M_auto_quit_wait ),
-          "set an wait period for the automatic quit mode." )
-        ( "auto-reconnect-mode",
-          po::value< bool >( &M_auto_reconnect_mode )->default_value( M_auto_reconnect_mode, to_onoff( M_auto_reconnect_mode ) ),
-          "enable automatic reconnect mode." )
-        ( "auto-reconnect-wait",
-          po::value< int >( &M_auto_reconnect_wait )->default_value( M_auto_reconnect_wait ),
-          "set an wait period for the automatic reconnect mode." )
-         ( "auto-loop-mode",
-          po::value< bool >( &M_auto_loop_mode )->default_value( false, "off" ),
-          "enable automatic loop mode for log replay." )
-        // window options
-        ( "geometry",
-          po::value< std::string >( &geometry )->default_value( "" ),
-          "specifies the window geometry ([WxH][+X+Y]). e.g. --geometry=1024x768+1+1" )
-        ( "maximize",
-          po::bool_switch( &M_maximize )->default_value( M_maximize ),
-          "start with a maximized window." )
-        ( "full-screen",
-          po::bool_switch( &M_full_screen )->default_value( M_full_screen ),
-          "start with a full screen window." )
-        ( "show-menu-bar",
-          po::value< bool >( &M_show_menu_bar )->default_value( M_show_menu_bar, to_onoff( M_show_menu_bar ) ),
-          "show menu bar." )
-        ( "show-tool-bar",
-          po::value< bool >( &M_show_tool_bar )->default_value( M_show_tool_bar ),
-          "start without a tool bar." )
-        ( "show-status-bar",
-          po::value< bool >( &M_show_status_bar )->default_value( M_show_status_bar, to_onoff( M_show_status_bar ) ),
-          "show status bar." )
-        // view options
-        ( "anti-aliasing",
-          po::value< bool >( &M_anti_aliasing )->default_value( M_anti_aliasing, to_onoff( M_anti_aliasing ) ),
-          "show anti-aliased objects." )
-        ( "show-score-board",
-          po::value< bool >( &M_show_score_board )->default_value( M_show_score_board, to_onoff( M_show_score_board ) ),
-          "show score board." )
-        ( "show-keepaway-area",
-          po::value< bool >( &M_show_keepaway_area )->default_value( M_show_keepaway_area, to_onoff( M_show_keepaway_area ) ),
-          "show keepaway area." )
-        ( "show-team-graphic",
-          po::value< bool >( &M_show_team_graphic )->default_value( M_show_team_graphic, to_onoff( M_show_team_graphic ) ),
-          "show team graphic." )
-        ( "show-draw-info",
-          po::value< bool >( &M_show_draw_info )->default_value( M_show_draw_info, to_onoff( M_show_draw_info ) ),
-          "show draw information." )
-        ( "show-ball",
-          po::value< bool >( &M_show_ball )->default_value( M_show_ball, to_onoff( M_show_ball ) ),
-          "show ball." )
-        ( "show-player",
-          po::value< bool >( &M_show_player )->default_value( M_show_player, to_onoff( M_show_player ) ),
-          "show players." )
-        ( "show-player-number",
-          po::value< bool >( &M_show_player_number )->default_value( M_show_player_number, to_onoff( M_show_player_number ) ),
-          "show player\'s uniform number." )
-        ( "show-player-type",
-          po::value< bool >( &M_show_player_type )->default_value( M_show_player_type, to_onoff( M_show_player_type ) ),
-          "show player\'s heterogeneous type ID." )
-        ( "show-view-area",
-          po::value< bool >( &M_show_view_area )->default_value( M_show_view_area, to_onoff( M_show_view_area ) ),
-          "show player\'s view area." )
-        ( "show-focus-point",
-          po::value< bool >( &M_show_focus_point )->default_value( M_show_focus_point, to_onoff( M_show_focus_point ) ),
-          "show player\'s focus point." )
-        ( "show-all-focus-points",
-          po::value< bool >( &M_show_all_focus_points )->default_value( M_show_all_focus_points, to_onoff( M_show_all_focus_points ) ),
-          "show the focus points of all players, with show-focus-point." )
-        ( "show-illegal-defense",
-          po::value< bool >( &M_show_illegal_defense )->default_value( M_show_illegal_defense, to_onoff( M_show_illegal_defense ) ),
-          "show player\'s illegal defense state." )
-        ( "show-catch-area",
-          po::value< bool >( &M_show_catch_area )->default_value( M_show_catch_area, to_onoff( M_show_catch_area ) ),
-          "show player\'s catch area." )
-        ( "show-tackle-area",
-          po::value< bool >( &M_show_tackle_area )->default_value( M_show_tackle_area, to_onoff( M_show_tackle_area ) ),
-          "show player\'s tackle area." )
-        ( "show-kick-accel-area",
-          po::value< bool >( &M_show_kick_accel_area )->default_value( M_show_kick_accel_area, to_onoff( M_show_kick_accel_area ) ),
-          "show player\'s kick acceleration area." )
-        ( "show-stamina",
-          po::value< bool >( &M_show_stamina )->default_value( M_show_stamina, to_onoff( M_show_stamina ) ),
-          "show player\'s stamina." )
-        ( "show-stamina-capacity",
-          po::value< bool >( &M_show_stamina_capacity )->default_value( M_show_stamina_capacity, to_onoff( M_show_stamina_capacity ) ),
-          "show player\'s stamina capacity." )
-        ( "show-pointto",
-          po::value< bool >( &M_show_pointto )->default_value( M_show_pointto, to_onoff( M_show_pointto ) ),
-          "show player\'s pointto status." )
-        ( "show-card",
-          po::value< bool >( &M_show_card )->default_value( M_show_card, to_onoff( M_show_card ) ),
-          "show player\'s yellow/red cards." )
-        ( "ball-size",
-          po::value< double >( &M_ball_size )->default_value( M_ball_size, to_string( M_ball_size ) ),
-          "set a ball radius." )
-        ( "player-size",
-          po::value< double >( &M_player_size )->default_value( M_player_size, to_string( M_player_size ) ),
-          "set a fixed player radius." )
-        ( "focus-point-size",
-          po::value< double >( &M_focus_point_size )->default_value( M_focus_point_size, to_string( M_focus_point_size ) ),
-          "set a fixed focus point radius." )
-        ( "show-grid-coord",
-          po::value< bool >( &M_show_grid_coord )->default_value( M_show_grid_coord, to_onoff( M_show_grid_coord ) ),
-          "show coordinates value of grid lines." )
-        ( "grid-step",
-          po::value< double >( &M_grid_step )->default_value( M_grid_step, to_string( M_grid_step ) ),
-          "set a grid step size." )
-        ( "show-flag",
-          po::value< bool >( &M_show_flag )->default_value( M_show_flag, to_onoff( M_show_flag) ),
-          "show landmark flags." )
-        ( "show-offside-line",
-          po::value< bool >( &M_show_offside_line )->default_value( M_show_offside_line, to_onoff( M_show_offside_line ) ),
-          "show offside lines." )
-        ( "team-graphic-scale",
-          po::value< double >( &M_team_graphic_scale )->default_value( M_team_graphic_scale, to_string( M_team_graphic_scale ) ),
-          "set a team graphic scale value." )
-        ;
-
-    po::options_description invisibles( "Invisibles" );
-    invisibles.add_options()
-        ( "game-log-file",
-          po::value< std::string >( &M_game_log_file )->default_value( "" ),
-          "set the path to the Game Log file(.rcg) to be opened.")
-        ;
-
-    po::positional_options_description pdesc;
-    pdesc.add( "game-log-file", 1 );
-
-    po::options_description all_desc( "All options:" );
-    all_desc.add( visibles ).add( invisibles );
-
-
-    bool help = false;
-    bool version = false;
-    try
-    {
-        po::variables_map vm;
-        po::command_line_parser parser( argc, argv );
-        parser.options( all_desc ).positional( pdesc );
-        po::store( parser.run(), vm );
-        po::notify( vm );
-
-        help = vm.count( "help" );
-        version = vm.count( "version" );
-    }
-    catch ( std::exception & e )
-    {
-        std::cerr << e.what() << std::endl;
-        help = true;
-    }
-
-    if ( version )
-    {
-        std::cout << PACKAGE_NAME << " Version " << VERSION
-                  << std::endl;
-        if ( ! help )
-        {
-            return false;
-        }
-    }
-
-    if ( help )
-    {
-        std::cout << "Usage: " << PACKAGE_NAME
-                  << " [options ... ] [<GameLogFile>]\n";
-        std::cout << visibles << std::endl;
-        return false;
-    }
-
-    if ( ! parse_monitor_transport_type( QString::fromStdString( server_transport ), &M_server_transport ) )
-    {
-        std::cerr << "Illegal server transport [" << server_transport
-                  << "]. It must be udp, tcp or ws." << std::endl;
-        return false;
-    }
-
-    setGeometry( geometry );
-    checkConsistensy();
-
-//     if ( ! canvas_size.empty() )
-//     {
-//         int w = -1, h = -1;
-//         if ( std::sscanf( canvas_size.c_str(),
-//                           " %d x %d ",
-//                           &w, &h ) == 2
-//              && w > 1
-//              && h > 1 )
-//         {
-//             M_canvas_width = w;
-//             M_canvas_height = h;
-//         }
-//         else
-//         {
-//             std::cerr << "Illegal canvas size format [" << canvas_size
-//                       << "]" << std::endl;
-//         }
-//     }
-#endif
     return true;
 }
 

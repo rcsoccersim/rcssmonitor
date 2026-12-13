@@ -43,19 +43,6 @@ else()
   set(CMAKE_INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}")
 endif()
 
-# check header files
-include(CheckIncludeFileCXX)
-if(WIN32)
-  check_include_file("windows.h" HAVE_WINDOWS_H)
-endif()
-check_include_file_cxx("arpa/inet.h" HAVE_ARPA_INET_H)
-
-# check boost
-#find_package(Boost 1.38.0 COMPONENTS program_options system REQUIRED)
-#if(Boost_PROGRAM_OPTIONS_FOUND)
-#  set(HAVE_BOOST_PROGRAM_OPTIONS TRUE)
-#endif()
-
 # check Qt: Qt6 if it is found, else Qt5. -DQT_VERSION_MAJOR=5 selects Qt5.
 # Not find_package(QT NAMES Qt6 Qt5): it takes the one that it finds first
 # in the directory, which is not always Qt6.
