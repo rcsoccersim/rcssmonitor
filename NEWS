@@ -129,11 +129,9 @@
     and v2 and in the monitor protocol v1: they were read as 65536 plus
     the angle, and the players were drawn 16 degrees off.
 
-  * Connect to the server by UDP with a socket of IPv4, for a server of
-    IPv4 as rcssserver is, and at the IPv4 address of the host (e.g. of
-    localhost). With the dual-stack socket of before, rcssmonitor in
-    Ubuntu on WSL2 did not receive the messages of the server in the
-    mirrored mode of the network of WSL.
+  * Connect to the server by UDP at the IPv4 address of the host (e.g.
+    of localhost) with a socket of IPv4, as rcssserver receives UDP by
+    IPv4 only.
 
 [19.0.1]
   * Fix defects in text drawing.

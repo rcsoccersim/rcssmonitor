@@ -18,7 +18,7 @@
 | 1 | C++20 (§4.1。D1、D5、S1〜S3) | 4.1.2 (2026-12-12) | https://github.com/rcsoccersim/rcssmonitor/issues/93 |
 | 2 | std::endian によるバイトオーダー (§4.2。D1、D6、D7、S4〜S9) | 4.2.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
 | 3 | ビルドの使われていない検査 (§4.3。D4、D8、D9、S10、S11) | 4.3.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
-| 4 | WSL のミラーモードでの UDP (§4.4。D1、S12〜S14) | 4.4.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
+| 4 | WSL のミラーモードでの UDP (§4.4。D1、D10、S12〜S14) | 4.4.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
 | 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、S15) | — | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
 | 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、S17〜S19) | — | https://github.com/rcsoccersim/rcssmonitor/issues/98 |
 
@@ -122,6 +122,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | D7 | コメントにある ntohs、htons、htonl (§2.3) は、その行ごと消す: デバッグ出力と、`nstonl()` と `nltons()` の以前の実装 | 2026-12-13 | Phase 2 の初め |
 | D8 | Phase 3 では、コメントにした検査 (§2.5: `configure.ac` の `LT_PREREQ`、古い `AM_INIT_AUTOMAKE`、`AC_CHECK_LIB([z], [deflate])`、Boost の節。`CMakeLists.txt` の Boost の節) と、そのコメントの中でだけマクロが使われていた `m4/ax_boost_base.m4`、`m4/ax_boost_program_options.m4`、`m4/ax_boost_system.m4` も消す | 2026-12-13 | Phase 3 の初め |
 | D9 | Phase 3 では、`src/options.cpp` の、コンパイルされることのない Boost.ProgramOptions によるコマンドラインの解析 (§2.5) も、`USE_Q_COMMAND_LINE_PARSER` とともに消し、QCommandLineParser を条件なしで使う。QCommandLineParser を常に使えると想定してよいかを秋山が尋ねた: Qt 5.2 から Qt Core にあり、rcssmonitor は Qt 5.15 か Qt 6.4 を求める。これまでのどのビルドもすでに使っており、`src/export_batch.cpp` は条件なしで使う。Ubuntu の Qt 5 と Qt 6 にはある (`QT_FEATURE_commandlineparser`)。Boost による解析には、オプションのおよそ半分 (書き出し、Live Delay、3D 表示など) がなかった | 2026-12-13 | Phase 3 の初め |
+| D10 | Phase 4 では、WSL のミラーモードで rcssmonitor が UDP で受け取れるようにはしない: S14 の確認 (4.4.2) で、そのモードでは WSL が `127.0.0.1` を `loopback0` (MTU 1500) に通し、そこで 1472 バイトを超える UDP のデータグラムが落ちることが分かった。rcssserver のメッセージの多くはそれより大きい (たとえばプロトコル v5 の `show` は 2104 バイト) ので、rcssmonitor では直せない。IPv4 のソケットの変更は残す: UDP を IPv4 だけで受ける rcssserver に合い、`localhost` で `::1` を先に返す環境でも `127.0.0.1` を使う。その NEWS の項目では WSL に触れない。`docs/windows.md` (Phase 6) で、ミラーモードでは TCP を使うか、UDP なら eth0 のアドレスにつなぐよう案内する。rcssserver の追従 Issue (S20) では、7 節の注意を消すのではなく、理由と回避策を書き足す。WSL には報告しない (T22) | 2026-12-14 | Phase 4 の中。S14 の確認の後 |
 
 ### 3.2 設計上の判断 (Claude)
 
@@ -138,15 +139,15 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | S9 | Phase 2 は 2 つの方法で確かめる。(1) 新しいテスト `test_rcg_byteorder`: 関数そのものと、テストの中で手でビッグエンディアンに書いたバイトから `rcss/rcg/util.h` の関数と `convert()` が読む値。負の位置、状態 0x8000、32767 を超える時刻、回数 0xFFFF、32 ビットの値。古い構造体への変換の往復も確かめる。変更の前に書き、負の角度 (S7) を除いて、変更の前のコードでも通る。(2) rcssserver (develop 6539025) が書いたゲームログ v1、v2、v3 から librcssrcg が読む値を、`.tmp/` のプログラムで変更の前と後に出力して比べる。v1 と v2 の負の角度を除いて同じになる | (1) はテストする関数を使わずにバイトを書く。(2) は、SRV-04 の S12、S19 と同じく、読む呼び出しのすべてを実際の試合で動かす |
 | S10 | Phase 3 では、§2.5 の検査のうち、Phase の初めに改めて探してマクロをどのファイルも使わないものを消す: `configure.ac` の `AC_CHECK_HEADERS([arpa/inet.h])` と、型、コンパイラの特性、関数の検査。`CMakeLists.txt` の `include(CheckIncludeFileCXX)` と、`windows.h` と `arpa/inet.h` の検査。`cmake-config.h.in` の `HAVE_WINDOWS_H` と `HAVE_ARPA_INET_H`。`m4/qt.m4`。ライブラリとプログラムの検査は残す | SRV-04 の S13、S14 と同じ: 結果がコードに届くのは `config.h` だけ (§2.5)。ライブラリの検査は、ビルドにライブラリやオプションを足す |
 | S11 | Phase 3 は、両方のビルドの `config.h` を変更の前と後で比べて確かめる: 消した検査のマクロだけが違う。`./bootstrap` は新しい警告を出さない | SRV-04 の S16 と同じ: 消した検査が変えるのは `config.h` だけ |
-| S12 | `UdpMonitorTransport::open()` は、ホストに IPv4 のアドレスがあれば最初の IPv4 のアドレスを、なければ最初のアドレスを取る。ソケットは、サーバのアドレスが IPv4 なら `QHostAddress::AnyIPv4` に、IPv6 なら `QHostAddress::AnyIPv6` にバインドする | rcssserver は UDP を IPv4 だけで受ける (§2.6)。`rcssclient` のような IPv4 のソケットは、ミラーモードで動いた (§2.1)。Ubuntu では、`127.0.0.1` への接続は前と同じ。原因は S14 の確認で確かめる |
+| S12 | `UdpMonitorTransport::open()` は、ホストに IPv4 のアドレスがあれば最初の IPv4 のアドレスを、なければ最初のアドレスを取る。ソケットは、サーバのアドレスが IPv4 なら `QHostAddress::AnyIPv4` に、IPv6 なら `QHostAddress::AnyIPv6` にバインドする | rcssserver は UDP を IPv4 だけで受ける (§2.6)。`rcssclient` のような IPv4 のソケットは、ミラーモードで動いた (§2.1)。Ubuntu では、`127.0.0.1` への接続は前と同じ。原因は S14 の確認で確かめる。確認の結果、ソケットは原因ではなかった。変更は残す (D10、4.4.2) |
 | S13 | `test/test_monitor_transport.cpp` に UDP のテストを足す。`127.0.0.1` の IPv4 の偽のサーバを使い、トランスポートがメッセージを送り、別のポート (専用のポート) からの返事を受け取り、次のメッセージをそのポートに送ること、トランスポートのソケットが IPv4 であることを確かめる。IPv4 のテストは、変更の前のコードでは失敗する | UDP のテストはない (§2.6)。サンドボックスにも CI にも WSL はない |
-| S14 | 秋山が Phase 4 を、Issue の確認と同じ環境の Windows 11 と WSL2 で確かめる: ミラーモードで、Ubuntu の `rcsoccersim` が試合を表示する (UDP)。既定の NAT モードでも、前と同じく表示する。それでも受け取らなければ、さらに調べるよう計画を変える | Claude は Windows も WSL も動かせない |
+| S14 | 秋山が Phase 4 を、Issue の確認と同じ環境の Windows 11 と WSL2 で確かめる: ミラーモードで、Ubuntu の `rcsoccersim` が試合を表示する (UDP)。既定の NAT モードでも、前と同じく表示する。それでも受け取らなければ、さらに調べるよう計画を変える。2026-12-14 に行った: rcssmonitor はやはり受け取らず、さらに確かめて原因が分かった (4.4.2、D10) | Claude は Windows も WSL も動かせない |
 | S15 | Phase 5: Claude が、Phase の初めに決めるツールチェイン (案: MSYS2 の UCRT64。GCC、CMake、Ninja、Qt 6、zlib、libdeflate をそのパッケージから入れる) で試行の手順を書く。秋山が、構成、ビルド、`ctest`、ゲームログを開いて 2D と 3D で表示、WSL の rcssserver に `127.0.0.1` の TCP で接続、を行う。見つかった小さな問題は、秋山の判断で Claude が直す。結果は版とともに記録する | MSYS2 はビルド済みの Qt 6 と zlib を持ち、コンパイラとビルドの道具が Ubuntu と同じ。MSVC では librcssrcg の DLL のシンボルを公開する必要もある。NAT モードでは、Windows から WSL のサーバに `127.0.0.1` の TCP と WebSocket で届く (SRV-05 の S12) |
 | S16 | NEWS: 利用者に見える変更ごとに、先頭の節 (20.0.0) に項目を足す: C++20 (Phase 1)、角度の修正 (Phase 2)、UDP (Phase 4)、チュートリアル (Phase 6)、Phase 5 は決めたとおり。ChangeLog: コードかビルドを変える Phase ごとに、MON-01 と同じく先頭の 20.0.0 の項に項目を足す | NEWS は利用者のための変更を持つ。20.0.0 はまだリリースされていない |
 | S17 | `docs/windows.md` は、WSL と Ubuntu に初めて触れる人のための英語のチュートリアルとし、Issue の草稿に基づく。前提として rcssserver のチュートリアルの 1〜4 節 (リンクし、写さない: Windows、WSL と Ubuntu、端末、rcssserver)。パッケージ (`README.md` と同じ apt のコマンド。Ubuntu のリリースごと)。ソースは `/mnt/c/` の下ではなく Ubuntu のホームディレクトリに置く。`./cmake-helper.sh install` と `which rcssmonitor`。実行 (`rcssmonitor`、`rcsoccersim`、ゲームログ、`explorer.exe .`)。更新。困ったとき (ウィンドウ、`QT_SCALE_FACTOR`、`mesa-utils` の `glxinfo -B` とともに `GALLIUM_DRIVER=d3d12`、それらを `~/.bashrc` に設定する方法、3D 表示) | SRV-05 の D9〜D11 と同じ。ほかの利用者向けの文書も英語。WSL と Ubuntu の手順は rcssserver に一度だけ書く |
 | S18 | `README.md` (Quick Start) と `docs/build.md` (Requirements と Installing the dependencies) から `docs/windows.md` にリンクする。`docs/windows.md` を `EXTRA_DIST` に入れる。`docs/dev/release.md` と `release_ja.md`: apt のコマンドが `README.md`、`docs/build.md`、`docs/windows.md` で同じであることを確かめる | SRV-05 の S14、D9 と同じ。autotools の tarball には、そこにリンクする `README.md` と `docs/build.md` がある |
 | S19 | 秋山は、この計画のブランチをクローンして (`git clone -b <ブランチ>`)、Windows 11 で `docs/windows.md` を確かめる | 20.0.0 がリリースされるまで、`git clone` では master (19.0.1) が取れる (§2.7) |
-| S20 | rcssserver の追従 Issue を、計画の確定時に提案する: rcssmonitor 20.0.0 のリリースのとき、rcssserver の `docs/windows.md` の 5 節を rcssmonitor の `docs/windows.md` にリンクし、Phase 4 で直ったなら 7 節のミラーモードでの UDP についての注意を消す。この計画からは独立させる: Phase 4 と 6 の Issue で blocked by にし、計画 Issue のサブ Issue にはしない | `git clone` と GitHub の README は master を示す。rcssserver の `docs/dev/todo.md` に注意の項目がある (SRV-05 の S12)。変更は rcssserver で行う (§4.7) |
+| S20 | rcssserver の追従 Issue を、計画の確定時に提案する: rcssmonitor 20.0.0 のリリースのとき、rcssserver の `docs/windows.md` の 5 節を rcssmonitor の `docs/windows.md` にリンクし、Phase 4 で直ったなら 7 節のミラーモードでの UDP についての注意を消す。この計画からは独立させる: Phase 4 と 6 の Issue で blocked by にし、計画 Issue のサブ Issue にはしない | `git clone` と GitHub の README は master を示す。rcssserver の `docs/dev/todo.md` に注意の項目がある (SRV-05 の S12)。変更は rcssserver で行う (§4.7)。D10 で変えた (2026-12-14): 7 節の注意は残し、理由と回避策を書き足す |
 
 ### 3.3 Phase の初めに決めること
 
@@ -255,6 +256,20 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
   - Qt6 (`build`、Debug) と Qt5 (`build-qt5`、Release) の CMake のビルド: 警告はない。`ctest` は両方で 83 件が通った。OpenGL を使う 5 件はサンドボックスではスキップされた。
   - 作業ツリーのコピーで、autotools の `make` は警告なくビルドする (Qt5)。
 - Windows 11 での確認 (S14) は、プッシュの後にこのブランチで行う。
+- 秋山による S14 の確認 (2026-12-14)。Issue のときとは別のマシンの Windows 11: Windows 10.0.26300.10253、WSL 2.6.3.0 (カーネル 6.6.87.2-1、WSLg 1.0.71)、Ubuntu 24.04.5 LTS と Ubuntu 26.04 で、`rcsoccersim` を使った:
+
+  | Ubuntu | コード | NAT モード | ミラーモード |
+  |---|---|---|---|
+  | 24.04 | develop (7fbe140) | つながる | つながらない |
+  | 24.04 | このブランチ (Phase 4) | つながる | つながらない |
+  | 26.04 | develop (7fbe140) | つながる | つながらない |
+  | 26.04 | このブランチ (Phase 4) | つながる | つながらない |
+
+  - ミラーモードで、rcssmonitor は `updated server port number` を表示した: サーバの最初のメッセージは届いたが、その後は何も届かず、5 秒後に接続が切れた。
+  - rcssserver がプロトコル v5 のモニタに送るメッセージを手元の環境で測った: 4106 バイトの `server_param`、865 バイトの `player_param`、約 790 バイトの `player_type` が 18 個、毎サイクル 2104 バイトの `show`。届いたのは小さいものだけ。
+  - WSL の中で、あるソケットから別のソケットに、いくつかの大きさの UDP のデータグラムを `127.0.0.1` 宛てに送るスクリプト: NAT モードではすべて届く。ミラーモードでは、1472 バイト以下のものは届き、IP で分割される 1473 バイト以上のものは落ちる。`ip route get 127.0.0.1` は、NAT モードでは `local 127.0.0.1 dev lo`、ミラーモードでは `127.0.0.1 via 169.254.73.152 dev loopback0 table 127` を返す。`loopback0` の MTU は 1500。`.wslconfig` の `firewall=false` では何も変わらない。
+  - ミラーモードで、`127.0.0.2` 宛てでは、すべての大きさが届くが、送信元のアドレスが `127.0.0.1` になり、サーバはそこに `loopback0` を通して返事をすることになる: `127.0.0.2` を指定した rcssmonitor はつながらない。eth0 のアドレス (`172.16.1.21`) 宛てでは、すべての大きさが、そのアドレスから `lo` を通って届く: eth0 のアドレスを指定した rcssmonitor は UDP でつながるが、試合を表示するまで 10 秒弱かかる。NAT モードと TCP ではすぐに始まる。遅れの原因は分からない (T23)。
+  - したがって、ミラーモードでは、rcssmonitor はソケットがどうであれ、`127.0.0.1` で rcssserver のメッセージを UDP で受け取れない (D10)。
 
 ### 4.5 Phase 5: Windows でのネイティブのビルドの試行
 
@@ -286,7 +301,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | 1 | §4.1: `CMakeLists.txt` と `configure.ac` の C++20、2 つの m4 のファイルの削除、19 件の警告、`README.md`、`docs/build.md`、NEWS、ChangeLog | 手元で、Qt6 と Qt5 の CMake のビルドと autotools のビルドが警告を出さず、テストが通る。CI のすべてのジョブが通る |
 | 2 | §4.2: `rcss/rcg/detail/byteorder.h` (D6)、ntohs、htons、ntohl、htonl の代わりにそれを使うこと、include と `my_ntohs()` の削除、角度の修正、テスト、NEWS、ChangeLog | 新しいテストが通り、変更の前のコードでは負の角度だけで失敗した。ゲームログ v1〜v3 から読む値が、v1 と v2 の負の角度を除いて、変更の前と後で同じ (S9)。ビルドが新しい警告を出さず、テストが通る。CI のすべてのジョブが通る |
 | 3 | §4.3: 使われていない検査の削除、ChangeLog | 両方のビルドの `config.h` が、消した検査のマクロだけで違い、`./bootstrap` が新しい警告を出さない (S11)。ビルドが新しい警告を出さず、テストが通る。CI のすべてのジョブが通る |
-| 4 | §4.4: UDP のアドレスとソケット、テスト、NEWS、ChangeLog | テストが通り、IPv4 のテストは変更の前のコードでは失敗した。秋山が Windows 11 で、Ubuntu の rcssmonitor がミラーモードでも NAT モードでも UDP で受け取ることを見た (S14)。CI のすべてのジョブが通る |
+| 4 | §4.4: UDP のアドレスとソケット、テスト、NEWS、ChangeLog | テストが通り、IPv4 のテストは変更の前のコードでは失敗した。秋山が Windows 11 で、Ubuntu の rcssmonitor がミラーモードでも NAT モードでも UDP で受け取ることを見た (S14)。CI のすべてのジョブが通る。D10 で変えた (2026-12-14): ミラーモードでの受け取りの代わりに、秋山が Windows 11 で原因を突き止め、回避策を確かめた |
 | 5 | §4.5: Windows でのネイティブのビルドの試行と、決めた修正 | 秋山がビルドを試し、§3.3 のとおり決めた。結果と決定が計画書にある。コードを変えたなら、ビルドが新しい警告を出さず、テストが通り、CI のすべてのジョブが通る |
 | 6 | §4.6: `docs/windows.md`、そのリンク、`EXTRA_DIST`、`docs/dev/release.md`、NEWS | 秋山が Windows 11 で手順をたどり、そのとおりに動いた (S19)。文書のリンクが正しい。CI のすべてのジョブが通る |
 
@@ -324,7 +339,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `docs/windows.md` | 6 | 新規 |
 | `Makefile.am` | 6 | `docs/windows.md` を `EXTRA_DIST` に |
 | `docs/dev/release.md`、`docs/dev/release_ja.md` | 6 | apt のコマンドの確認 |
-| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、5 | T19 と T20 (§8)。T21 (2、§8)。Phase 5 で後に回すもの |
+| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、4、5 | T19 と T20 (§8)。T21 (2、§8)。T22 と T23 (4、§8)。Phase 5 で後に回すもの |
 
 ## 8. 対象外
 
@@ -332,6 +347,8 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - `rcss/rcg/types.h` の `UInt32` が、符号なしではなく `std::int32_t` であること (§2.3)。直すと、インストールするヘッダと、その型のフィールドの値が変わる。`docs/dev/todo.md` に記録した (T20)。
 - Windows でのネイティブのビルドへの対応と、Windows の CI のジョブ: Phase 5 の試行の後に決める (§3.3)。そこで後に回すものは `docs/dev/todo.md` に記録する。
 - インストールしない `rcss/rcg/line_parser.h` を、`rcss/rcg/detail/byteorder.h` (D6) と同じく `rcss/rcg/detail/` に移すこと。`docs/dev/todo.md` に記録した (T21)。
+- ミラーモードで、`127.0.0.1` 宛ての 1472 バイトを超える UDP のデータグラムが落ちることを WSL に報告すること: 報告しないと秋山が決めた (D10)。`docs/dev/todo.md` に見送りとして記録した (T22)。
+- ミラーモードで、rcssmonitor が eth0 のアドレスに UDP でつなぐときの 10 秒弱の遅れ (4.4.2)。`docs/dev/todo.md` に記録した (T23)。
 
 ## 9. 記録
 
@@ -389,3 +406,11 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - 確かめたこと: 変更の前と後のテスト、手元の rcssserver への UDP での接続、Qt6 と Qt5 の CMake のビルドで警告がない、`ctest` の 83 件、autotools のビルド (4.4.2)。
 
 この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/96 に記録する。その後、秋山がこのブランチで、WSL2 の Ubuntu の rcssmonitor がミラーモードでも NAT モードでもサーバのメッセージを UDP で受け取ることを Windows 11 で確かめる (S14)。結果は計画書と https://github.com/rcsoccersim/rcssmonitor/issues/96 に記録する。
+
+### 2026-12-14: Windows 11 での Phase 4 の確認と原因
+
+- 秋山が、別のマシンの Windows 11 で Phase 4 を確かめた (S14): ミラーモードでは、Ubuntu 24.04 でも 26.04 でも、rcssmonitor はやはり UDP で受け取らず、変更の前のコードでも同じだった (4.4.2)。§2.6 の推測 (デュアルスタックのソケット) は誤りだった。
+- rcssserver のメッセージの大きさと、いくつかの大きさの UDP のデータグラムを送るスクリプトでの秋山のさらなる確認から、ミラーモードでは WSL が `127.0.0.1` を `loopback0` に通し、そこで 1472 バイトを超えるデータグラムが落ちることが分かった。eth0 のアドレスで回避でき、TCP は動く (4.4.2)。
+- 秋山と D10 を決めた。データグラムが落ちることを WSL には報告しないと秋山が決めた。§8 の T22 (見送り) と T23 を `docs/dev/todo.md` と `todo_ja.md` に記録した。NEWS の UDP の項目では WSL に触れないようにした。
+
+この後: 確認の結果を https://github.com/rcsoccersim/rcssmonitor/issues/96 に記録し、rcssserver の追従 Issue (https://github.com/rcsoccersim/rcssserver/issues/186) に D10 を伝える。秋山が Phase 4 を確認し、https://github.com/rcsoccersim/rcssmonitor/issues/96 を閉じる。その後、秋山が開始を確認してから Phase 5 (§4.5) に進む。

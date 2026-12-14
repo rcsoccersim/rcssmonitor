@@ -4,7 +4,7 @@
 |---|---|
 | For | The developers and the maintainers of rcssmonitor |
 | Created | 2026-11-25 |
-| Last updated | 2026-12-12 |
+| Last updated | 2026-12-14 |
 | Japanese version | [todo_ja.md](todo_ja.md) (same content) |
 | Distribution | This document is not in the distribution (tarball) (`docs/dev` in `.gitattributes`) |
 
@@ -44,6 +44,8 @@ The list of the work not done yet in the whole of rcssmonitor, gathered from wha
 | T8 | Playing while downloading (streaming) | out of scope of F5 | Medium | Not started |
 | T9 | Downloading rcl (the logs of the commands) | out of scope of F5 | Medium | Not started |
 | T10 | wss:// (TLS) connections (through a reverse proxy) | [out of scope of TCP / WebSocket](../plan/2026-11-06_transport.md) | Medium | Not started. The server has no TLS |
+| T22 | Report to WSL (microsoft/WSL) that in the mirrored mode of its network, the UDP datagrams larger than 1472 bytes to `127.0.0.1` are lost: `127.0.0.1` is routed through `loopback0` (MTU 1500). rcssmonitor does not receive the messages of rcssserver by UDP there | [out of scope of the plan of Windows and WSL2](../plan/2026-12-12-00_windows-wsl2.md) (D10, §8) | — | Put off: Hidehisa decided not to report it (2026-12-14). The workarounds (TCP, the address of eth0, the NAT mode) are told in `docs/windows.md` (Phase 6 of the plan) |
+| T23 | The delay of nearly 10 seconds before rcssmonitor shows a game when it connects by UDP to the address of eth0 in the mirrored mode of WSL (it starts at once in the NAT mode and by TCP) | out of scope of the plan of Windows and WSL2 (4.4.2, §8) | Small | Not started. The cause is not known |
 
 ### 1.3 The 3D view
 
