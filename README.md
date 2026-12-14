@@ -13,6 +13,8 @@ To view game logs without installing anything, the browser version, rcssmonitor-
 
 rcssmonitor is written in C++20 and depends on [Qt](https://www.qt.io/) 6 (6.4 or later) or Qt 5 (5.15). It is built with [CMake](https://cmake.org/) (3.16 or later).
 
+On Windows, rcssmonitor is built and run in Ubuntu on WSL2: [docs/windows.md](docs/windows.md) is a tutorial, step by step, for those who are new to WSL and Ubuntu.
+
 First, install the tools and libraries. On Ubuntu:
 ```bash
 sudo apt install build-essential cmake zlib1g-dev libdeflate-dev

@@ -15,6 +15,7 @@ Check these in this order at every official release (betas included).
 - **The date of the 20.0.0-beta.1 entry at the top of ChangeLog (2026-11-22) is a placeholder.** Set it to the release date.
 - **Add the URL of the browser version (rcssmonitor-web)** to the README and NEWS. Expected to be `https://rcsoccersim.github.io/rcssmonitor-web/` after it moves to the rcsoccersim organization. Write it after checking that it is published.
 - **In the first merge into master (after 19.0.1)**, delete the AppImage workflow `.github/workflows/main.yml` and `utils/appimage/` (the AppImage was dropped; D10 of the plan). `.gitignore` was added on both master and develop, so it conflicts (add/add): take develop's (which contains master's two lines).
+- **After the release of 20.0.0**, tell rcsoccersim/rcssserver#186: section 5 of the tutorial of rcssserver can link to `docs/windows.md` of rcssmonitor, which master has from then (2026-12-14, MON-03).
 
 ## 1. Deciding the version
 
@@ -33,6 +34,7 @@ Check these in this order at every official release (betas included).
 - `NEWS`: the heading `[version]`, and whether the changes are all there.
 - `ChangeLog`: an entry with the release date (in the same form as before: date, name, files, version).
 - `README.md`: whether the build steps and the pointers (the browser version and so on) are current.
+- `README.md`, `docs/build.md` and `docs/windows.md`: the commands of `apt` that install the dependencies are the same in the three (`docs/windows.md` gives one command for each release of Ubuntu).
 - `docs/`: whether the documents for users (`build.md`, `3d-view.md`, `FIGURE_PACKS.md` and others) match what it does now.
 
 ## 3. Checking

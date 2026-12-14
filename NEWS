@@ -38,6 +38,12 @@
   * Stop providing the AppImage. Build from the source (docs/build.md),
     or view game logs with the browser version, rcssmonitor-web.
 
+  * Add docs/windows.md, a tutorial, step by step, to build and run
+    rcssmonitor in Ubuntu on WSL2 on Windows, for those who are new to
+    WSL and Ubuntu. It also tells what to do when the text is small,
+    when the drawing is slow, and in the mirrored mode of the network of
+    WSL.
+
   * Renew the tool bar after the browser version: the buttons to open a
     game log, to connect, to disconnect and to kick off, Live Delay and
     Loop, the cycle and the frame, a field to go to a cycle, and the

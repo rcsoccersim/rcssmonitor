@@ -19,6 +19,8 @@ The repository also keeps the autotools build, which builds the monitor with Qt 
 
 ## Requirements
 
+On Windows, rcssmonitor is built and run in Ubuntu on WSL2: [windows.md](windows.md) tells how, step by step.
+
 | What | Version | Notes |
 |---|---|---|
 | A C++ compiler | C++20 | GCC (e.g. GCC 13 of Ubuntu 24.04) or Clang |
@@ -60,6 +62,8 @@ sudo apt install qtbase5-dev libqt5websockets5-dev qtmultimedia5-dev libqt5multi
 ```
 
 When both Qt 6 and Qt 5 are installed, CMake uses Qt 6 (see `QT_VERSION_MAJOR` in [CMake options](#cmake-options)).
+
+On Windows, install them in Ubuntu on WSL2 ([windows.md](windows.md#2-installing-the-packages)).
 
 ## Building with CMake
 

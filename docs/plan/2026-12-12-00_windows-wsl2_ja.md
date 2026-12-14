@@ -20,7 +20,7 @@
 | 3 | ビルドの使われていない検査 (§4.3。D4、D8、D9、S10、S11) | 4.3.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
 | 4 | WSL のミラーモードでの UDP (§4.4。D1、D10、S12〜S14) | 4.4.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
 | 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、D11〜D15、S15) | 4.5.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
-| 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、S17〜S19) | — | https://github.com/rcsoccersim/rcssmonitor/issues/98 |
+| 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、D17、S17〜S19、S21) | 4.6.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/98 |
 
 ## 1. 目的と方針
 
@@ -128,6 +128,8 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | D13 | `docs/windows.md` (Phase 6) ではネイティブのビルドに触れない。開発者向けの文書 `docs/dev/windows-native.md` (と `windows-native_ja.md`) に、試行とその手順を記録する | 2026-12-14 | Phase 5 の中。試行の後 |
 | D14 | Windows 向けのバイナリのリリースはこの計画に含めず、その計画書も今は作らない: `docs/dev/todo.md` に、先に要るもの (対応の方針の見直し、Windows の CI ジョブ、テスト) とともに記録する (T25) | 2026-12-14 | Phase 5 の中。Windows 向けのバイナリのリリースの手順をこの計画で作れるかを秋山が尋ねた後 |
 | D15 | Phase 5 で、ソースとテストのすべての `math.h` の `M_PI` と `M_SQRT1_2` を C++20 の `std::numbers` に置き換える。試行の後の最初の修正だった、`CMakeLists.txt` が Windows で `_USE_MATH_DEFINES` を定義することの代わりとする (4.5.2) | 2026-12-14 | Phase 5 の中。`std::numbers` への置き換えをこの計画で行えるかを秋山が尋ねた後 |
+| D16 | Qt の公式パッケージ (Qt のインストーラ。MSYS2 を使わない) での Windows でのネイティブのビルドはこの計画に含めない: `docs/dev/todo.md` に、コンパイラ (Qt のインストーラの MinGW、または MSVC) ごとに要るものとともに記録する (T26)。秋山が近いうちに、この計画とは別に試す | 2026-12-14 | Phase 5 の後。作業の量を秋山が尋ねた後 |
+| D17 | `docs/dev/release.md` (と `release_ja.md`) の §0 に覚え書きを足す: 20.0.0 のリリースの後、rcssserver のチュートリアルの 5 節から rcssmonitor の `docs/windows.md` にリンクできることを、https://github.com/rcsoccersim/rcssserver/issues/186 に知らせる | 2026-12-14 | Phase 6 の中。Claude が提案した後 |
 
 ### 3.2 設計上の判断 (Claude)
 
@@ -153,6 +155,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | S18 | `README.md` (Quick Start) と `docs/build.md` (Requirements と Installing the dependencies) から `docs/windows.md` にリンクする。`docs/windows.md` を `EXTRA_DIST` に入れる。`docs/dev/release.md` と `release_ja.md`: apt のコマンドが `README.md`、`docs/build.md`、`docs/windows.md` で同じであることを確かめる | SRV-05 の S14、D9 と同じ。autotools の tarball には、そこにリンクする `README.md` と `docs/build.md` がある |
 | S19 | 秋山は、この計画のブランチをクローンして (`git clone -b <ブランチ>`)、Windows 11 で `docs/windows.md` を確かめる | 20.0.0 がリリースされるまで、`git clone` では master (19.0.1) が取れる (§2.7) |
 | S20 | rcssserver の追従 Issue を、計画の確定時に提案する: rcssmonitor 20.0.0 のリリースのとき、rcssserver の `docs/windows.md` の 5 節を rcssmonitor の `docs/windows.md` にリンクし、Phase 4 で直ったなら 7 節のミラーモードでの UDP についての注意を消す。この計画からは独立させる: Phase 4 と 6 の Issue で blocked by にし、計画 Issue のサブ Issue にはしない | `git clone` と GitHub の README は master を示す。rcssserver の `docs/dev/todo.md` に注意の項目がある (SRV-05 の S12)。変更は rcssserver で行う (§4.7)。D10 で変えた (2026-12-14): 7 節の注意は残し、理由と回避策を書き足す |
+| S21 | `docs/windows.md` から、rcssserver のチュートリアルへは、その develop (`blob/develop/docs/windows.md`) に、節のアンカーつきでリンクする。rcssserver のチュートリアルにあるような、手順を確かめた環境の行は、S19 の確認の後に足す | rcssserver の master には、まだ `docs/` がない。確認の前に書く行は確定していない |
 
 ### 3.3 Phase の初めに決めること
 
@@ -310,6 +313,15 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - NEWS (S16)。
 - 秋山が Windows 11 で手順を確かめる (S19)。Markdown のファイルのリンクは `.tmp/` のスクリプトで確かめる。
 
+#### 4.6.2 実装 (2026-12-14)
+
+- `docs/windows.md` (S17、S21)。7 つの節: 始める前に (rcssserver のチュートリアルの 1〜4 節。ゲームログだけなら 1〜3 節と git)、パッケージ (`README.md` と同じく Ubuntu のリリースごとに)、ビルドとインストール (ホームディレクトリで `./cmake-helper.sh install`、`which rcssmonitor`)、動かす (`rcsoccersim`、サーバとモニタを別々に、ゲームログ、`/mnt/c/`、`explorer.exe .`)、WSL のミラーモード (D10: TCP、`hostname -I` のアドレスへの UDP と T23 の遅れ、NAT モード)、更新とアンインストール、困ったとき (§2.1 のヒント)。ネイティブのビルドには触れない (D13)。
+- `README.md` (Quick Start) と `docs/build.md` (Requirements、Installing the dependencies on Ubuntu): `docs/windows.md` へのリンク (S18)。`Makefile.am`: `EXTRA_DIST` に `docs/windows.md`。
+- `docs/dev/release.md` と `release_ja.md`: §2 に、`README.md`、`docs/build.md`、`docs/windows.md` の apt のコマンドが同じかの確認 (S18)。§0 に、D17 の覚え書き。
+- NEWS: `docs/windows.md` の項目。ChangeLog: Phase 6 の項目 (S16)。
+- コミットの前に確かめたこと: `README.md`、`docs/build.md`、`docs/windows.md`、`docs/dev/release.md`、`release_ja.md` のリンクとアンカーを `.tmp/` のスクリプトで確かめた。rcssserver のチュートリアルのアンカーは、その develop (9029fb5) と照らした。apt のコマンドは 3 つの文書で同じ。作業ツリーの写しで、`./bootstrap`、`./configure`、`make` (警告なし)、`make dist` が通り、tarball に `docs/windows.md` が入る。
+- プッシュの後、秋山がこのブランチで、Windows 11 で `docs/windows.md` をたどる (S19。3 節の手順 1 で `git clone -b feature/windows-wsl2`)。手順を確かめた環境の行は、その後に足す (S21)。
+
 ### 4.7 ほかのリポジトリ
 
 - この計画では rcssserver は変えない。rcssmonitor は rcssserver のバイナリ形式を自前のコードで読み、サーバの出力は変わらない。
@@ -361,8 +373,8 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `rcss/rcg/CMakeLists.txt`、`docs/dev/windows-native.md`、`docs/dev/windows-native_ja.md` | 5 | Windows での DLL の場所 (D12)。ネイティブのビルドの記録。新規 (D13) |
 | `docs/windows.md` | 6 | 新規 |
 | `Makefile.am` | 6 | `docs/windows.md` を `EXTRA_DIST` に |
-| `docs/dev/release.md`、`docs/dev/release_ja.md` | 6 | apt のコマンドの確認 |
-| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、4、5 | T19 と T20 (§8)。T21 (2、§8)。T22 と T23 (4、§8)。T24 と T25 (5、§8) |
+| `docs/dev/release.md`、`docs/dev/release_ja.md` | 6 | apt のコマンドの確認。D17 の覚え書き |
+| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、4、5 | T19 と T20 (§8)。T21 (2、§8)。T22 と T23 (4、§8)。T24 と T25 (5、§8)。T26 (D16、§8) |
 
 ## 8. 対象外
 
@@ -370,6 +382,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - `rcss/rcg/types.h` の `UInt32` が、符号なしではなく `std::int32_t` であること (§2.3)。直すと、インストールするヘッダと、その型のフィールドの値が変わる。`docs/dev/todo.md` に記録した (T20)。
 - Windows でのネイティブのビルドへの対応と、Windows の CI のジョブ: Phase 5 の試行の後に決める (§3.3)。そこで後に回すものは `docs/dev/todo.md` に記録する。D12 で決めた: 対応しない。`docs/dev/todo.md` に記録した (T24)。
 - Windows 向けのバイナリのリリース (D14)。`docs/dev/todo.md` に記録した (T25)。
+- MSYS2 を使わない、Qt の公式パッケージでの Windows でのネイティブのビルド (D16)。`docs/dev/todo.md` に記録した (T26)。
 - インストールしない `rcss/rcg/line_parser.h` を、`rcss/rcg/detail/byteorder.h` (D6) と同じく `rcss/rcg/detail/` に移すこと。`docs/dev/todo.md` に記録した (T21)。
 - ミラーモードで、`127.0.0.1` 宛ての 1472 バイトを超える UDP のデータグラムが落ちることを WSL に報告すること: 報告しないと秋山が決めた (D10)。`docs/dev/todo.md` に見送りとして記録した (T22)。
 - ミラーモードで、rcssmonitor が eth0 のアドレスに UDP でつなぐときの 10 秒弱の遅れ (4.4.2)。`docs/dev/todo.md` に記録した (T23)。
@@ -447,3 +460,17 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - D12 と D15 の修正、`docs/dev/windows-native.md` (D13)、`docs/dev/todo.md` の T24 と T25 を実装した (4.5.2)。
 
 この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/97 に記録し、秋山が Windows でビルドと起動を確かめる。rcssserver の追従 Issue (https://github.com/rcsoccersim/rcssserver/issues/186) に、WSL 2.6.3 では Windows の `127.0.0.1` から WSL の rcssserver に TCP で届かなかったことを伝える (その `docs/windows.md` の 7 節)。その後、秋山が Phase 5 を確認し、Phase 6 の開始を確認してから Phase 6 (§4.6) に進む。
+
+### 2026-12-14: Qt の公式パッケージでのネイティブのビルド (D16)
+
+- 秋山が、MSYS2 を使わず Qt の公式パッケージで、Windows でのネイティブのビルドも試すことにし、作業の量を尋ねた。Claude がソースを調べた: simdjson のほかは、POSIX のヘッダ、GCC の拡張、`windows.h` を使っておらず、CMake は zlib を必要とする。見積もり: Qt のインストーラの MinGW なら小 (zlib をソースからビルドし、DLL を `PATH` に足すか `windeployqt` で集める)。MSVC なら中〜大 (librcssrcg の DLL のシンボル、警告のオプション、`/utf-8`、Windows でビルドして初めて分かるエラー)。
+- 秋山が、この計画には含めず、`docs/dev/todo.md` に入れると決めた (D16、T26)。秋山が近いうちに、この計画とは別に試す。
+
+この後: 秋山が開始を確認してから Phase 6 (§4.6) に進む。
+
+### 2026-12-14: Phase 6 を実装した
+
+- 秋山の指示で Phase 6 を始めた。§3.3 には、その初めに決めることはない。
+- `docs/windows.md`、そのリンク、`EXTRA_DIST`、`docs/dev/release.md`、NEWS、ChangeLog を書いた (4.6.2)。S21 を決め、秋山と D17 を決めた。
+
+この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/98 に記録する。秋山が Windows 11 で `docs/windows.md` をたどり (S19)、手順を確かめた環境の行を足す (S21)。その後、秋山が Phase 6 を確認し、develop への PR に進む。

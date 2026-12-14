@@ -5,6 +5,7 @@ SUBDIRS = rcss src .
 EXTRA_DIST = \
 	README.md \
 	docs/build.md \
+	docs/windows.md \
 	docs/icons.md \
 	docs/icons_ja.md \
 	data/rcssmonitor.desktop.in \

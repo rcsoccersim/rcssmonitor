@@ -102,6 +102,8 @@
 	  the GNU extensions. remove the fallback definitions of M_PI. put
 	  the DLL of librcssrcg beside rcssmonitor.exe on Windows, which
 	  has no RPATH. the native build on Windows is still not supported.
+	- add docs/windows.md, a tutorial of rcssmonitor in Ubuntu on WSL2,
+	  linked from README.md and docs/build.md, and put it in EXTRA_DIST.
 
 2024-04-27  Hidehisa Akiyama  <hidehisaakiyama@users.noreply.github.com>
 

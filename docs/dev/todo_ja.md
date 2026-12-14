@@ -79,6 +79,7 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 |---|---|---|---|---|
 | T24 | Windows でのネイティブのビルドへの対応 (MSYS2 UCRT64。[windows-native_ja.md](windows-native_ja.md)): Windows の CI ジョブ。Linux を前提にしている 5 件のテスト (`config_dialog`、`ui_color_scheme`、`whistle`、`log_cache`、`figure_pack`: `HOME`、`XDG_*`、`~/.rcssmonitor.conf`、ドライブのないパス)。`build/test/` のテストのための librcssrcg の DLL。`rcssmonitor.exe` のアイコン (`src/rcssmonitor.rc` をビルドに入れる) | [Windows と WSL2 の計画の対象外](../plan/2026-12-12-00_windows-wsl2_ja.md) (D12、§8) | 大 | 未着手。今は対応しない (D12) |
 | T25 | Windows 向けのバイナリのリリース: Qt と MinGW の DLL と Qt のプラグイン (たとえば `windeployqt6` で集める)、zip、ライセンスの文書 (LGPL の Qt など)、MSYS2 のない Windows での確認、`docs/dev/release.md` の手順、署名のない実行ファイルへの Windows の警告。先に T24 が要る (対応の方針の見直し、Windows の CI ジョブ、テスト)。20.0.0 で配布をやめた AppImage と同じく、バイナリは保守の負担になる | Windows と WSL2 の計画の対象外 (D14、§8) | 大 | 未決: 始めるなら計画書を作る |
+| T26 | Qt の公式パッケージ (Qt のインストーラ) を使い、MSYS2 を使わない、Windows でのネイティブのビルドの試行。Qt のインストーラの MinGW では: zlib をソースからビルドする (Qt のパッケージには含まれない)。Qt、MinGW、zlib の DLL を `PATH` に足すか、`rcssmonitor.exe` の隣に置く (`windeployqt`。T25 でも要る)。MSVC では、さらに: librcssrcg の DLL のシンボルの書き出し (たとえば `WINDOWS_EXPORT_ALL_SYMBOLS`。そのヘッダにグローバル変数はない)、`-W -Wall` の代わりの MSVC の警告のオプション、`/utf-8` (70 のファイルに ASCII 以外の文字がある)、ビルドして初めて分かるエラー | Windows と WSL2 の計画の対象外 (D16、§8) | 小 (MinGW)、大 (MSVC) | 未着手。秋山が近いうちに、計画とは別に試す |
 
 ## 2. Web 版 (rcssmonitor-web) への移植
 
