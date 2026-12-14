@@ -7,7 +7,8 @@ On Windows, rcssmonitor is built and run in Ubuntu on WSL2 (Windows Subsystem fo
 You build it in Ubuntu in the same way as on a computer with Ubuntu.
 Its window opens on your Windows desktop, like the window of any other application.
 
-These steps are for rcssmonitor 20.0.0 or later, on Ubuntu 24.04 or 26.04.
+These steps were checked on Windows 11 26H2 (build 26300), WSL 3.0.5 and Ubuntu 26.04.1 LTS in December 2026.
+They are for rcssmonitor 20.0.0 or later, on Ubuntu 24.04 or 26.04.
 The names of the menus and the buttons are those of Windows in English.
 
 1. [Before you start](#1-before-you-start)
@@ -107,6 +108,7 @@ rcsoccersim
 
 `rcsoccersim`, installed with rcssserver, starts the server, and then rcssmonitor.
 The window of rcssmonitor opens on your Windows desktop, connects to the server, and shows the field.
+If it shows no game, and the connection ends after 5 seconds, the network of WSL may be in the mirrored mode: see [section 5](#5-the-mirrored-mode-of-wsl).
 [Section 6 of the tutorial of rcssserver](https://github.com/rcsoccersim/rcssserver/blob/develop/docs/windows.md#6-running-the-server-and-the-monitor) tells how to try a player by hand.
 To stop the server and the monitor, close the window of rcssmonitor, or press Ctrl and C together in the terminal.
 
@@ -132,6 +134,8 @@ Type the first letters of the name of the file, and press Tab: the terminal comp
 ## 5. The mirrored mode of WSL
 
 The network of WSL has two modes: NAT, the default, and the mirrored mode, set by `networkingMode=mirrored` in the file `.wslconfig` of Windows.
+A change of `.wslconfig` takes effect only after you type `wsl --shutdown` in PowerShell and open Ubuntu again: until then, WSL stays in the mode it started in.
+To see the mode now, type `wslinfo --networking-mode` in Ubuntu: it shows `nat` or `mirrored`.
 [Section 7 of the tutorial of rcssserver](https://github.com/rcsoccersim/rcssserver/blob/develop/docs/windows.md#7-connecting-from-programs-on-windows) uses the mirrored mode to connect programs on Windows to the server by UDP.
 
 In the mirrored mode, rcssmonitor in Ubuntu does not receive the messages of the server by UDP, which it uses by default.
@@ -166,6 +170,7 @@ Connect rcssmonitor in one of these ways:
 - **In the default mode.**
   Remove the line `networkingMode=mirrored` from `.wslconfig`, and type `wsl --shutdown` in PowerShell.
   Then open Ubuntu again.
+  `wslinfo --networking-mode` then shows `nat`.
 
 ## 6. Updating and uninstalling
 
@@ -193,7 +198,7 @@ The source code stays in `~/rcssmonitor`.
 - **`rcssmonitor: command not found`.** Close the terminal and open Ubuntu again after installing ([section 3](#3-building-and-installing-rcssmonitor)), or start the monitor by its path: `~/.local/bin/rcssmonitor`.
 - **CMake stops with an error that it cannot find Qt.** Install the packages of Qt 6 for your release of Ubuntu ([section 2](#2-installing-the-packages)). Then type `./cmake-helper.sh clean` and `./cmake-helper.sh install` in `~/rcssmonitor`.
 - **Building is very slow.** The source code may be in a folder of Windows (`/mnt/c/...`). Download it into your home directory of Ubuntu ([section 3](#3-building-and-installing-rcssmonitor)).
-- **`rcsoccersim` shows no game, and the connection ends after 5 seconds.** The network of WSL may be in the mirrored mode: see [section 5](#5-the-mirrored-mode-of-wsl).
+- **`rcsoccersim` shows no game, and the connection ends after 5 seconds.** The network of WSL may be in the mirrored mode, also after the line is removed from `.wslconfig` if `wsl --shutdown` has not been typed: see [section 5](#5-the-mirrored-mode-of-wsl).
 - **The text of rcssmonitor is too small.** On a display of high resolution, give a scale factor to Qt, e.g. `QT_SCALE_FACTOR=2 rcsoccersim` or `QT_SCALE_FACTOR=2 rcssmonitor`. The right value depends on your display: try e.g. 1.5 or 2.
 - **rcssmonitor is slow, e.g. in the 3D view or in full screen.** It may be drawn by the CPU, not by the GPU. Install `mesa-utils` by `sudo apt install mesa-utils`, and type `glxinfo -B | grep -i renderer`: it shows `llvmpipe` in that case. Then start the monitor with `GALLIUM_DRIVER=d3d12`, e.g. `GALLIUM_DRIVER=d3d12 rcsoccersim`, which lets it draw by the GPU through Direct3D 12; `GALLIUM_DRIVER=d3d12 glxinfo -B | grep -i renderer` shows e.g. `D3D12 (AMD Radeon TM Graphics)`.
 - **No 3D view.** It needs the packages of Qt 6 of [section 2](#2-installing-the-packages) when rcssmonitor is built, and OpenGL 3.3 when it runs. Without them, rcssmonitor runs with the 2D view only.

@@ -3,7 +3,7 @@
 | 項目 | 内容 |
 |---|---|
 | 作成日 | 2026-12-12 |
-| 最終更新日 | 2026-12-14 |
+| 最終更新日 | 2026-12-15 |
 | 対象 | rcssmonitor develop (7fbe140) |
 | ブランチ | `feature/windows-wsl2` (develop の 7fbe140 から。秋山が GitHub で作る) |
 | 計画 ID | MON-03 |
@@ -321,6 +321,8 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - NEWS: `docs/windows.md` の項目。ChangeLog: Phase 6 の項目 (S16)。
 - コミットの前に確かめたこと: `README.md`、`docs/build.md`、`docs/windows.md`、`docs/dev/release.md`、`release_ja.md` のリンクとアンカーを `.tmp/` のスクリプトで確かめた。rcssserver のチュートリアルのアンカーは、その develop (9029fb5) と照らした。apt のコマンドは 3 つの文書で同じ。作業ツリーの写しで、`./bootstrap`、`./configure`、`make` (警告なし)、`make dist` が通り、tarball に `docs/windows.md` が入る。
 - プッシュの後、秋山がこのブランチで、Windows 11 で `docs/windows.md` をたどる (S19。3 節の手順 1 で `git clone -b feature/windows-wsl2`)。手順を確かめた環境の行は、その後に足す (S21)。
+- 秋山の S19 の確認 (2026-12-15)。Windows 11 26H2 (OS ビルド 26300.9974)、WSL 3.0.5.0 (WSLg 1.0.79)、Ubuntu 26.04.1 LTS で、このブランチを使った: 2〜4 節、6 節、7 節は書いたとおりに動いた。`rcsoccersim` は最初は試合を映さなかった: `.wslconfig` から行を消したが `wsl --shutdown` をしていなかったので、WSL はミラーモードのままだった (`wslinfo --networking-mode` は `mirrored` を表示した)。ミラーモードでは、5 節の 2 つの方法でつながった。`hostname -I` のアドレスへの UDP は、やはり 10 秒弱かかった (T23)。
+- 確認の後、秋山の指示で: 4 節に、試合が映らないときは 5 節を見ることを書いた。5 節に、`.wslconfig` の変更は `wsl --shutdown` の後に効くことと、モードの確かめ方 (`wslinfo --networking-mode`) を書いた。7 節に、`wsl --shutdown` をしていない場合を書いた。手順を確かめた環境の行を冒頭に足した (S21)。`docs/dev/todo.md` の T23: WSL 3.0.5 でも起きた。リンクとアンカーはスクリプトで確かめ直した。
 
 ### 4.7 ほかのリポジトリ
 
@@ -374,7 +376,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `docs/windows.md` | 6 | 新規 |
 | `Makefile.am` | 6 | `docs/windows.md` を `EXTRA_DIST` に |
 | `docs/dev/release.md`、`docs/dev/release_ja.md` | 6 | apt のコマンドの確認。D17 の覚え書き |
-| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、4、5 | T19 と T20 (§8)。T21 (2、§8)。T22 と T23 (4、§8)。T24 と T25 (5、§8)。T26 (D16、§8) |
+| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、4、5、6 | T19 と T20 (§8)。T21 (2、§8)。T22 と T23 (4、§8)。T24 と T25 (5、§8)。T26 (D16、§8)。T23 が WSL 3.0.5 でも起きた (6) |
 
 ## 8. 対象外
 
@@ -474,3 +476,10 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - `docs/windows.md`、そのリンク、`EXTRA_DIST`、`docs/dev/release.md`、NEWS、ChangeLog を書いた (4.6.2)。S21 を決め、秋山と D17 を決めた。
 
 この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/98 に記録する。秋山が Windows 11 で `docs/windows.md` をたどり (S19)、手順を確かめた環境の行を足す (S21)。その後、秋山が Phase 6 を確認し、develop への PR に進む。
+
+### 2026-12-15: Windows 11 での Phase 6 の確認
+
+- 秋山が、このブランチで、Windows 11 で `docs/windows.md` をたどった (S19、4.6.2)。手順は動いた。`wsl --shutdown` をしていなかったので WSL がミラーモードのままで、`rcsoccersim` は最初は試合を映さなかった。
+- 秋山の指示で、`docs/windows.md` の `.wslconfig` を変えるところすべてに `wsl --shutdown` と `wslinfo --networking-mode` を書き、手順を確かめた環境の行を足した (S21)。
+
+この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/98 に記録する。その後、秋山が Phase 6 を確認し、develop への PR に進む。
