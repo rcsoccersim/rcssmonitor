@@ -40,6 +40,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <numbers>
 #include <random>
 
 namespace {
@@ -215,7 +216,7 @@ private slots:
           GltfModel::Channel & r = clip.nodes[0].r;
           r.times = { 0.0f, 1.0f };
           // from no turn to 10 degrees about x, written negated
-          const float sh = std::sin( 5.0f * float( M_PI ) / 180.0f ), ch = std::cos( 5.0f * float( M_PI ) / 180.0f ); // half the angle
+          const float sh = std::sin( 5.0f * float( std::numbers::pi ) / 180.0f ), ch = std::cos( 5.0f * float( std::numbers::pi ) / 180.0f ); // half the angle
           r.values = { 0.0f, 0.0f, 0.0f, 1.0f, -sh, 0.0f, 0.0f, -ch };
           std::vector< NodeTransform > local = m.rest;
           m.sample( clip, 0.5f, local );

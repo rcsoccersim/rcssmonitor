@@ -35,18 +35,12 @@
 
 #include "parser_v3.h"
 
+#include "detail/byteorder.h"
 #include "handler.h"
 #include "types.h"
 
 #include <iostream>
 #include <cstring>
-
-#ifdef HAVE_ARPA_INET_H
-#include <arpa/inet.h>
-#endif
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
 
 namespace rcss {
 namespace rcg {
@@ -117,9 +111,8 @@ ParserV3::parseData( std::istream & is,
         return false;
     }
 
-    //std::cerr << "read mode = " << (int)ntohs( mode ) << std::endl;
     // read each data block
-    switch ( ntohs( mode ) ) {
+    switch ( net_to_host16( mode ) ) {
     case NO_INFO:
         return true;
     case SHOW_MODE:
@@ -140,7 +133,7 @@ ParserV3::parseData( std::istream & is,
     case DRAW_MODE:
     default:
         std::cerr << __FILE__ << ':' << __LINE__
-                  << " Unknown mode" << htons( mode )
+                  << " Unknown mode" << net_to_host16( mode )
                   << std::endl;;
         break;
     }
@@ -183,7 +176,7 @@ ParserV3::parseMsgInfo( std::istream & is,
     {
         return false;
     }
-    board = ntohs( board );
+    board = net_to_host16( board );
 
     Int16 len;
     is.read( reinterpret_cast< char* >( &len ), sizeof( Int16 ) );
@@ -191,7 +184,7 @@ ParserV3::parseMsgInfo( std::istream & is,
     {
         return false;
     }
-    len = ntohs( len );
+    len = net_to_host16( len );
 
     char * msg = new char[len];
     is.read( msg, len );

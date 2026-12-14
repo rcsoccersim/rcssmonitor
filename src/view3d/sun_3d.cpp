@@ -42,6 +42,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <limits>
 
 namespace Sun3D {
@@ -118,7 +119,7 @@ blobShadow( const float x,
     QMatrix4x4 m;
     m.translate( x + away.x() * reach * 0.5f, SHADOW_PLANE_Y, z + away.y() * reach * 0.5f );
     // the disc's +x along away (turning about +y takes +x toward -z)
-    m.rotate( float( -std::atan2( away.y(), away.x() ) * 180.0 / M_PI ), 0.0f, 1.0f, 0.0f );
+    m.rotate( float( -std::atan2( away.y(), away.x() ) * 180.0 / std::numbers::pi ), 0.0f, 1.0f, 0.0f );
     m.scale( ( reach + width ) * 0.5f, 1.0f, width * 0.5f );
     return m;
 }

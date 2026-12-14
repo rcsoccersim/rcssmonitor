@@ -45,11 +45,12 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <iterator>
 
 namespace {
 
-constexpr double DEG2RAD = M_PI / 180.0;
+constexpr double DEG2RAD = std::numbers::pi / 180.0;
 
 QVector4D
 rgba( const QColor & c,

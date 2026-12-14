@@ -36,6 +36,7 @@
 #include "figure_actions.h"
 
 #include <cmath>
+#include <numbers>
 #include <memory>
 
 namespace {
@@ -294,7 +295,7 @@ private slots:
           QCOMPARE( a.phase, 0.0f );
           QCOMPARE( a.hold, ban );
           QVERIFY( std::fabs( a.side + 1.2f ) < 1.0e-5f );
-          QVERIFY( std::fabs( a.way - std::atan2( -1.2f, 1.0f ) * 180.0f / float( M_PI ) ) < 1.0e-3f );
+          QVERIFY( std::fabs( a.way - std::atan2( -1.2f, 1.0f ) * 180.0f / float( std::numbers::pi ) ) < 1.0e-3f );
           QCOMPARE( a.height, 0.7f );
           QVERIFY( at( c, 4.0 + ban + FigureActionLog::CATCH_TAIL - 0.05 ).caught.on );
           QVERIFY( ! at( c, 4.0 + ban + FigureActionLog::CATCH_TAIL + 0.05 ).caught.on );

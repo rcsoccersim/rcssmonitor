@@ -39,10 +39,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace {
 
-constexpr double RAD2DEG = 180.0 / M_PI;
+constexpr double RAD2DEG = 180.0 / std::numbers::pi;
 
 //! a direction (degree) within -180 to 180
 double

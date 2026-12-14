@@ -35,23 +35,14 @@
 
 #include "types.h"
 
+#include "detail/byteorder.h"
+
 #include <unordered_map>
 #include <string>
 #include <sstream>
 #include <cstring>
 #include <cmath>
-
-#ifdef HAVE_ARPA_INET_H
-#include <arpa/inet.h>
-#endif
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
-
-#ifndef M_PI
-//! pi value
-#define M_PI 3.14159265358979323846
-#endif
+#include <numbers>
 
 namespace {
 const float DEG2RADF = 3.14159265358979323846f / 180.0f;
@@ -68,7 +59,7 @@ namespace rcg {
 int
 nstohi( const Int16 val )
 {
-    return static_cast< int >( static_cast< Int16 >( ntohs( val ) ) );
+    return static_cast< int >( static_cast< Int16 >( net_to_host16( val ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -78,7 +69,7 @@ nstohi( const Int16 val )
 Int16
 hitons( const int val )
 {
-    return htons( static_cast< Int16 >( val ) );
+    return host_to_net16( static_cast< Int16 >( val ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -88,7 +79,7 @@ hitons( const int val )
 bool
 nstohb( const Int16 val )
 {
-    return static_cast< bool >( static_cast< Int16 >( ntohs( val ) ) );
+    return static_cast< bool >( static_cast< Int16 >( net_to_host16( val ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -98,7 +89,7 @@ nstohb( const Int16 val )
 Int16
 hbtons( const bool val )
 {
-    return htons( val ? 1 : 0 );
+    return host_to_net16( val ? 1 : 0 );
 }
 
 /*-------------------------------------------------------------------*/
@@ -108,7 +99,7 @@ hbtons( const bool val )
 double
 nstohd( const Int16 val )
 {
-    return ( static_cast< double >( static_cast< Int16 >( ntohs( val ) ) )
+    return ( static_cast< double >( static_cast< Int16 >( net_to_host16( val ) ) )
              / SHOWINFO_SCALE );
 }
 
@@ -119,7 +110,7 @@ nstohd( const Int16 val )
 float
 nstohf( const Int16 val )
 {
-    return ( static_cast< float >( static_cast< Int16 >( ntohs( val ) ) )
+    return ( static_cast< float >( static_cast< Int16 >( net_to_host16( val ) ) )
              / SHOWINFO_SCALEF );
 }
 
@@ -130,7 +121,7 @@ nstohf( const Int16 val )
 Int16
 hdtons( const double & val )
 {
-    return htons( static_cast< Int16 >( rint( val * SHOWINFO_SCALE ) ) );
+    return host_to_net16( static_cast< Int16 >( rint( val * SHOWINFO_SCALE ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -140,7 +131,7 @@ hdtons( const double & val )
 Int16
 hftons( const float & val )
 {
-    return htons( static_cast< Int16 >( rintf( val * SHOWINFO_SCALEF ) ) );
+    return host_to_net16( static_cast< Int16 >( rintf( val * SHOWINFO_SCALEF ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -150,7 +141,7 @@ hftons( const float & val )
 double
 nltohd( const Int32 & val )
 {
-    return ( static_cast< double >( static_cast< Int32 >( ntohl( val ) ) )
+    return ( static_cast< double >( static_cast< Int32 >( net_to_host32( val ) ) )
              / SHOWINFO_SCALE2 );
 }
 
@@ -161,7 +152,7 @@ nltohd( const Int32 & val )
 float
 nltohf( const Int32 & val )
 {
-    return ( static_cast< float >( static_cast< Int32 >( ntohl( val ) ) )
+    return ( static_cast< float >( static_cast< Int32 >( net_to_host32( val ) ) )
              / SHOWINFO_SCALE2F );
 }
 
@@ -172,7 +163,7 @@ nltohf( const Int32 & val )
 Int32
 hdtonl( const double & val )
 {
-    return htonl( static_cast< Int32 >( rint( val * SHOWINFO_SCALE2 ) ) );
+    return host_to_net32( static_cast< Int32 >( rint( val * SHOWINFO_SCALE2 ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -182,7 +173,7 @@ hdtonl( const double & val )
 Int32
 hftonl( const float & val )
 {
-    return htonl( static_cast< Int32 >( rintf( val * SHOWINFO_SCALE2F ) ) );
+    return host_to_net32( static_cast< Int32 >( rintf( val * SHOWINFO_SCALE2F ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -193,8 +184,6 @@ Int32
 nstonl( const Int16 val )
 {
     return hdtonl( nstohd( val ) );
-    //return ( static_cast< Int32 >
-    //         ( htonl( static_cast< Int32 >( nstohd( val ) * SHOWINFO_SCALE2 ) ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -205,8 +194,6 @@ Int16
 nltons( const Int32 & val )
 {
     return hdtons( nltohd( val ) );
-    //return ( static_cast< Int16 >
-    //         ( htons( static_cast< Int16 >( nltohd( val ) * SHOWINFO_SCALE ) ) ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -304,9 +291,9 @@ convert( const Side side,
     std::memset( &to, 0, sizeof( pos_t ) );
 
     to.enable = from.mode;
-    to.side = htons( static_cast< Int16 >( side ) );
-    to.unum = htons( static_cast< Int16 >( unum ) );
-    to.angle = htons( static_cast< Int16 >( rint( nltohd( from.body_angle ) * 180.0 / M_PI ) ) );
+    to.side = host_to_net16( static_cast< Int16 >( side ) );
+    to.unum = host_to_net16( static_cast< Int16 >( unum ) );
+    to.angle = host_to_net16( static_cast< Int16 >( rint( nltohd( from.body_angle ) * 180.0 / std::numbers::pi ) ) );
     to.x = hdtons( nltohd( from.x ) );
     to.y = hdtons( nltohd( from.y ) );
 }
@@ -319,14 +306,14 @@ void
 convert( const pos_t & from,
          PlayerT & to )
 {
-    Side side = static_cast< Side >( static_cast< Int16 >( ntohs( from.side ) ) );
+    Side side = static_cast< Side >( static_cast< Int16 >( net_to_host16( from.side ) ) );
 
-    to.state_ = static_cast< Int32 >( ntohs( from.enable ) );
+    to.state_ = static_cast< Int32 >( net_to_host16( from.enable ) );
     to.side_ = ( side == LEFT ? 'l'
                  : side == RIGHT ? 'r'
                  : 'n' );
-    to.unum_ = ntohs( from.unum );
-    to.body_ = static_cast< float >( ntohs( from.angle ) );
+    to.unum_ = net_to_host16( from.unum );
+    to.body_ = static_cast< float >( static_cast< Int16 >( net_to_host16( from.angle ) ) );
     to.x_ = nstohf( from.x );
     to.y_ = nstohf( from.y );
 }
@@ -341,11 +328,11 @@ convert( const PlayerT & from,
 {
     std::memset( &to, 0, sizeof( player_t ) );
 
-    to.mode = ntohs( static_cast< Int16 >( from.state_ ) );
+    to.mode = host_to_net16( static_cast< Int16 >( from.state_ ) );
 
     if ( from.hasType() )
     {
-        to.type = ntohs( from.type_ );
+        to.type = host_to_net16( from.type_ );
     }
 
     to.x = hftonl( from.x_ );
@@ -369,7 +356,7 @@ convert( const PlayerT & from,
         to.view_width = hftonl( from.view_width_ * DEG2RADF );
     }
 
-    to.view_quality = htons( from.highQuality() ? 1 : 0 );
+    to.view_quality = host_to_net16( from.highQuality() ? 1 : 0 );
 
     if ( from.hasStamina() )
     {
@@ -380,14 +367,14 @@ convert( const PlayerT & from,
 
     if ( from.hasCommandCount() )
     {
-        to.kick_count = htons( from.kick_count_ );
-        to.dash_count = htons( from.dash_count_ );
-        to.turn_count = htons( from.turn_count_ );
-        to.say_count = htons( from.say_count_ );
-        to.turn_neck_count = htons( from.turn_neck_count_ );
-        to.catch_count = htons( from.catch_count_ );
-        to.move_count = htons( from.move_count_ );
-        to.change_view_count = htons( from.change_view_count_ );
+        to.kick_count = host_to_net16( from.kick_count_ );
+        to.dash_count = host_to_net16( from.dash_count_ );
+        to.turn_count = host_to_net16( from.turn_count_ );
+        to.say_count = host_to_net16( from.say_count_ );
+        to.turn_neck_count = host_to_net16( from.turn_neck_count_ );
+        to.catch_count = host_to_net16( from.catch_count_ );
+        to.move_count = host_to_net16( from.move_count_ );
+        to.change_view_count = host_to_net16( from.change_view_count_ );
     }
 }
 
@@ -406,11 +393,11 @@ convert( const Side side,
                  : side == RIGHT ? 'r'
                  : 'n' );
     to.unum_ = static_cast< Int16 >( unum );
-    to.type_ = ntohs( from.type );
+    to.type_ = net_to_host16( from.type );
 
-    to.view_quality_ = ntohs( from.view_quality ) ? 'h' : 'l';
+    to.view_quality_ = net_to_host16( from.view_quality ) ? 'h' : 'l';
 
-    to.state_ = static_cast< Int32 >( ntohs( from.mode ) );
+    to.state_ = static_cast< Int32 >( net_to_host16( from.mode ) );
 
     to.x_ = nltohf( from.x );
     to.y_ = nltohf( from.y );
@@ -433,14 +420,14 @@ convert( const Side side,
         to.recovery_ = nltohf( from.recovery );
     }
 
-    to.kick_count_ = ntohs( from.kick_count );
-    to.dash_count_ = ntohs( from.dash_count );
-    to.turn_count_ = ntohs( from.turn_count );
-    to.say_count_ = ntohs( from.say_count );
-    to.turn_neck_count_ = ntohs( from.turn_neck_count );
-    to.catch_count_ = ntohs( from.catch_count );
-    to.move_count_ = ntohs( from.move_count );
-    to.change_view_count_ = ntohs( from.change_view_count );
+    to.kick_count_ = net_to_host16( from.kick_count );
+    to.dash_count_ = net_to_host16( from.dash_count );
+    to.turn_count_ = net_to_host16( from.turn_count );
+    to.say_count_ = net_to_host16( from.say_count );
+    to.turn_neck_count_ = net_to_host16( from.turn_neck_count );
+    to.catch_count_ = net_to_host16( from.catch_count );
+    to.move_count_ = net_to_host16( from.move_count );
+    to.change_view_count_ = net_to_host16( from.change_view_count );
 }
 
 /*-------------------------------------------------------------------*/
@@ -467,7 +454,7 @@ convert( const TeamT & from,
 {
     std::memset( to.name, 0, sizeof( to.name ) );
     std::strncpy( to.name, from.name_.c_str(), sizeof( to.name ) - 1 );
-    to.score = htons( from.score_ );
+    to.score = host_to_net16( from.score_ );
 }
 
 /*-------------------------------------------------------------------*/
@@ -483,7 +470,7 @@ convert( const team_t & from,
     std::strncpy( buf, from.name, sizeof( buf ) - 1 );
 
     to.name_ = buf;
-    to.score_ = ntohs( from.score );
+    to.score_ = net_to_host16( from.score );
 }
 
 /*-------------------------------------------------------------------*/
@@ -558,7 +545,7 @@ convert( const showinfo_t2 & from,
     }
 
     // ball
-    to.pos[0].side = htons( NEUTRAL );
+    to.pos[0].side = host_to_net16( NEUTRAL );
     to.pos[0].x = hdtons( nltohd( from.ball.x ) );
     to.pos[0].y = hdtons( nltohd( from.ball.y ) );
 
@@ -599,7 +586,7 @@ convert( const char playmode,
     convert( team_r, to.team[1] );
 
     // ball
-    to.pos[0].side = htons( NEUTRAL );
+    to.pos[0].side = host_to_net16( NEUTRAL );
     to.pos[0].x = hdtons( nltohd( from.ball.x ) );
     to.pos[0].y = hdtons( nltohd( from.ball.y ) );
 
@@ -639,7 +626,7 @@ convert( const char playmode,
     convert( team_r, to.team[1] );
 
     // ball
-    to.pos[0].side = htons( NEUTRAL );
+    to.pos[0].side = host_to_net16( NEUTRAL );
     to.pos[0].x = hftons( from.ball_.x_ );
     to.pos[0].y = hftons( from.ball_.y_ );
 
@@ -651,16 +638,16 @@ convert( const char playmode,
         if ( from.player_[i].side() == RIGHT ) idx += MAX_PLAYER;
         if ( idx < 0 || MAX_PLAYER*2 + 1 <= idx ) continue;
 
-        to.pos[idx].enable = htons( static_cast< Int16 >( from.player_[i].state_ ) );
-        to.pos[idx].side = htons( from.player_[i].side() );
-        to.pos[idx].unum = htons( from.player_[i].unum_ );
-        to.pos[idx].angle = htons( static_cast< Int16 >( rintf( from.player_[i].body_ ) ) );
+        to.pos[idx].enable = host_to_net16( static_cast< Int16 >( from.player_[i].state_ ) );
+        to.pos[idx].side = host_to_net16( from.player_[i].side() );
+        to.pos[idx].unum = host_to_net16( from.player_[i].unum_ );
+        to.pos[idx].angle = host_to_net16( static_cast< Int16 >( rintf( from.player_[i].body_ ) ) );
         to.pos[idx].x = hftons( from.player_[i].x_ );
         to.pos[idx].y = hftons( from.player_[i].y_ );
     }
 
     // time
-    to.time = htons( static_cast< Int16 >( from.time_ ) );
+    to.time = host_to_net16( static_cast< Int16 >( from.time_ ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -698,7 +685,7 @@ convert( const char playmode,
     }
 
     // time
-    to.time = htons( static_cast< Int16 >( from.time_ ) );
+    to.time = host_to_net16( static_cast< Int16 >( from.time_ ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -727,7 +714,7 @@ convert( const ShowInfoT & from,
     }
 
     // time
-    to.time = htons( static_cast< Int16 >( from.time_ ) );
+    to.time = host_to_net16( static_cast< Int16 >( from.time_ ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -749,7 +736,7 @@ convert( const showinfo_t & from,
     }
 
     // time
-    to.time_ = static_cast< UInt32 >( ntohs( from.time ) );
+    to.time_ = static_cast< UInt32 >( net_to_host16( from.time ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -776,7 +763,7 @@ convert( const showinfo_t2 & from,
     }
 
     // time
-    to.time_ = static_cast< UInt32 >( ntohs( from.time ) );
+    to.time_ = static_cast< UInt32 >( net_to_host16( from.time ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -803,7 +790,7 @@ convert( const short_showinfo_t2 & from,
     }
 
     // time
-    to.time_ = static_cast< UInt32 >( ntohs( from.time ) );
+    to.time_ = static_cast< UInt32 >( net_to_host16( from.time ) );
 }
 
 /*-------------------------------------------------------------------*/
@@ -814,7 +801,7 @@ void
 convert( const std::string & from,
          msginfo_t & to )
 {
-    to.board = htons( MSG_BOARD );
+    to.board = host_to_net16( MSG_BOARD );
     std::memset( to.message, 0, sizeof( to.message ) );
     std::strncpy( to.message,
                   from.c_str(),
@@ -1165,7 +1152,7 @@ to_string( const player_params_t & from )
        << "(effort_max_delta_factor " << nltohd( from.effort_max_delta_factor ) << ')'
        << "(effort_min_delta_factor " << nltohd( from.effort_min_delta_factor ) << ')'
 
-       << "(random_seed " << static_cast< int >( static_cast< rcg::Int32 >( ntohl( from.random_seed ) ) ) << ')'
+       << "(random_seed " << static_cast< int >( static_cast< rcg::Int32 >( net_to_host32( from.random_seed ) ) ) << ')'
 
        << "(new_dash_power_rate_delta_min " << nltohd( from.new_dash_power_rate_delta_min ) << ')'
        << "(new_dash_power_rate_delta_max " << nltohd( from.new_dash_power_rate_delta_max ) << ')'

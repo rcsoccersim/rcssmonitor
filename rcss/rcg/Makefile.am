@@ -32,6 +32,7 @@ librcssrcginclude_HEADERS = \
 	util.h
 
 noinst_HEADERS = \
+	detail/byteorder.h \
 	line_parser.h \
 	simdjson/simdjson.h
 

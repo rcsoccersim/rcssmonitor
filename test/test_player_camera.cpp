@@ -40,6 +40,7 @@
 #include <rcss/rcg/types.h>
 
 #include <cmath>
+#include <numbers>
 
 using namespace PlayerCameraStyle;
 
@@ -72,7 +73,7 @@ float
 lookDirection( const CameraPose & pose )
 {
     const QVector3D d = pose.target - pose.position;
-    return std::atan2( d.z(), d.x() ) * 180.0f / float( M_PI );
+    return std::atan2( d.z(), d.x() ) * 180.0f / float( std::numbers::pi );
 }
 
 bool
@@ -155,7 +156,7 @@ private slots:
           QVERIFY( std::fabs( lookDirection( eye ) - 90.0f ) < 1.0e-3f );
           QCOMPARE( eye.ortho_half_height, 0.0f );
           // 120 degrees across a 16:9 view
-          const float expected = 2.0f * std::atan( std::tan( 60.0f * float( M_PI ) / 180.0f ) / ASPECT ) * 180.0f / float( M_PI );
+          const float expected = 2.0f * std::atan( std::tan( 60.0f * float( std::numbers::pi ) / 180.0f ) / ASPECT ) * 180.0f / float( std::numbers::pi );
           QVERIFY( std::fabs( eye.fov_y - expected ) < 1.0e-3f );
 
           const CameraPose shoulder = PlayerCamera3D::pose( 10.0f, 5.0f, Position::Shoulder, 0.0f, 120.0f, ASPECT );

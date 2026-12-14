@@ -40,10 +40,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace {
 
-constexpr float DEG2RAD = float( M_PI / 180.0 );
+constexpr float DEG2RAD = float( std::numbers::pi / 180.0 );
 
 float
 clamp( const float v,
@@ -233,8 +234,8 @@ orbit( CameraPose & pose,
     float phi = std::acos( clamp( offset.y() / radius, -1.0f, 1.0f ) );
 
     // a drag across the height of the view: once round
-    theta -= 2.0f * float( M_PI ) * dx / height;
-    phi -= 2.0f * float( M_PI ) * dy / height;
+    theta -= 2.0f * float( std::numbers::pi ) * dx / height;
+    phi -= 2.0f * float( std::numbers::pi ) * dy / height;
     phi = clamp( phi, MIN_POLAR, MAX_POLAR );
 
     pose.position = pose.target + radius * QVector3D( std::sin( phi ) * std::sin( theta ),

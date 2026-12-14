@@ -42,6 +42,7 @@
 #include <QVector2D>
 
 #include <cmath>
+#include <numbers>
 
 namespace {
 
@@ -428,7 +429,7 @@ private slots:
                                        - global[nodes[int( HumanBone::RightUpperLeg )]].column( 3 ) ).toVector3D();
               const float facing = std::atan2( -left.z(), left.x() ); // a person faces +z with its left at +x
               const float going = std::atan2( across.x(), across.y() );
-              const float off = std::remainder( ( going - facing ) * 180.0f / float( M_PI ) - c.way, 360.0f );
+              const float off = std::remainder( ( going - facing ) * 180.0f / float( std::numbers::pi ) - c.way, 360.0f );
               QVERIFY2( std::fabs( off ) < 15.0f, qPrintable( QString( "%1: %2" ).arg( c.file ).arg( off ) ) );
           }
       }

@@ -39,6 +39,15 @@ set_target_properties(rcssrcg PROPERTIES
   SOVERSION 20
   )
 
+# Windows has no RPATH: the DLL is put beside rcssmonitor.exe, so that it
+# starts from the build directory (docs/plan/2026-12-12-00_windows-wsl2.md,
+# D12; Windows is not supported)
+if(WIN32)
+  set_target_properties(rcssrcg PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}
+    )
+endif()
+
 install(TARGETS rcssrcg LIBRARY
   DESTINATION ${CMAKE_INSTALL_LIBDIR}
   COMPONENT Libraries

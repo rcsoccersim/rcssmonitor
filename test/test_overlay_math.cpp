@@ -36,6 +36,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <iterator>
 
 #include <vector>
@@ -372,7 +373,7 @@ focusPlayer( const float view_width )
 double
 angleOf( const Vector2D & q )
 {
-    return std::atan2( q.y, q.x ) * 180.0 / M_PI;
+    return std::atan2( q.y, q.x ) * 180.0 / std::numbers::pi;
 }
 
 }
@@ -577,7 +578,7 @@ TestOverlayMath::catchOutlineHalf()
     QVERIFY( ! o.circle_ );
     QCOMPARE( o.arcs_.size(), size_t( 1 ) );
     QVERIFY( o.between_.empty() );
-    const double diagonal = std::atan2( 0.5, l ) * 180.0 / M_PI;
+    const double diagonal = std::atan2( 0.5, l ) * 180.0 / std::numbers::pi;
     QVERIFY( std::fabs( o.arcs_[0].radius_ - std::hypot( 0.5, l ) ) < 1.0e-9 );
     QVERIFY( std::fabs( o.arcs_[0].start_ - ( 30.0 - 90.0 - diagonal ) ) < 1.0e-9 );
     QVERIFY( std::fabs( o.arcs_[0].span_ - ( 180.0 + diagonal * 2.0 ) ) < 1.0e-9 );
@@ -619,7 +620,7 @@ TestOverlayMath::catchOutlineNarrow()
     QCOMPARE( two.arcs_.size(), size_t( 2 ) );
     QVERIFY( std::fabs( two.arcs_[0].span_ - 20.0 ) < 1.0e-9 );
     QCOMPARE( two.between_.size(), size_t( 3 ) );
-    QVERIFY( nearPoint( two.between_[1], Vector2D( 1.2 / std::cos( 10.0 * M_PI / 180.0 ), 0.0 ) ) );
+    QVERIFY( nearPoint( two.between_[1], Vector2D( 1.2 / std::cos( 10.0 * std::numbers::pi / 180.0 ), 0.0 ) ) );
 }
 
 /*-------------------------------------------------------------------*/

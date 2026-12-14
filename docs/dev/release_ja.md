@@ -15,6 +15,7 @@
 - **ChangeLog の先頭の 20.0.0-beta.1 の項目の日付 (2026-11-22) は仮**。リリースの日付に直す。
 - **ブラウザ版 (rcssmonitor-web) の URL** を README と NEWS に足す。rcsoccersim の Organization に移した後の `https://rcsoccersim.github.io/rcssmonitor-web/` になる見込み。公開を確かめてから書く。
 - **master への初めての取り込み (19.0.1 の後)** では、AppImage のワークフロー `.github/workflows/main.yml` と `utils/appimage/` を消す (AppImage をやめた。計画書の D10)。`.gitignore` は master と develop の両方で足されているので add/add で衝突する。develop の方 (master の 2 行を含む) をとる。
+- **20.0.0 のリリースの後**、rcsoccersim/rcssserver#186 に知らせる: rcssserver のチュートリアルの 5 節から、rcssmonitor の `docs/windows.md` にリンクできる (そのときから master にある) (2026-12-14、MON-03)。
 
 ## 1. 版を決める
 
@@ -33,6 +34,7 @@
 - `NEWS`: 見出しを `[版]` にし、変更点がそろっているかを見る。
 - `ChangeLog`: リリースの日付で項目を書く (今までと同じ形: 日付、名前、ファイル、版)。
 - `README.md`: ビルドの手順と案内 (ブラウザ版など) が今のものか。
+- `README.md`、`docs/build.md`、`docs/windows.md`: 依存するものを入れる `apt` のコマンドが 3 つで同じか (`docs/windows.md` は、Ubuntu のリリースごとに 1 つのコマンドにしている)。
 - `docs/`: 利用者向けの文書 (`build.md`、`3d-view.md`、`FIGURE_PACKS.md` など) が今の動きと合っているか。
 
 ## 3. 確かめる

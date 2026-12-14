@@ -83,6 +83,30 @@
 // #define PACKAGE_STRING "rcssmonitor x.x.x"
 // #endif
 
+namespace {
+
+/*-------------------------------------------------------------------*/
+/*!
+  \brief the key sequence of a modifier and a key.
+
+  Qt 5 combines Qt::Modifier and Qt::Key as two enums, which C++20
+  deprecates (-Wdeprecated-enum-enum-conversion), so they are combined as
+  int. Qt 6 combines them as a QKeyCombination
+  (docs/plan/2026-12-12-00_windows-wsl2.md S3).
+*/
+QKeySequence
+key_sequence( const Qt::Modifier modifier,
+              const Qt::Key key )
+{
+#if QT_VERSION < QT_VERSION_CHECK( 6, 0, 0 )
+    return QKeySequence( static_cast< int >( modifier ) | static_cast< int >( key ) );
+#else
+    return QKeySequence( modifier | key );
+#endif
+}
+
+}
+
 /*-------------------------------------------------------------------*/
 /*!
 
@@ -328,7 +352,7 @@ void
 MainWindow::createActionsFile()
 {
     M_open_act = new QAction( tr( "Open Game Log") , this );
-    M_open_act->setShortcut( Qt::CTRL | Qt::Key_O );
+    M_open_act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_O ) );
     M_open_act->setStatusTip( tr( "Open a game log file." ) );
     M_open_act->setToolTip( tr( "Open a game log (" ) + M_open_act->shortcut().toString() + tr( ")" ) );
     M_open_act->setIcon( UIIcon::fromName( "open" ) );
@@ -432,7 +456,7 @@ MainWindow::createActionsFile()
 
     //
     M_exit_act = new QAction( tr( "&Quit" ), this );
-    M_exit_act->setShortcut( Qt::CTRL | Qt::Key_Q );
+    M_exit_act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_Q ) );
     M_exit_act->setStatusTip( tr( "Exit the application." ) );
     connect( M_exit_act, SIGNAL( triggered() ),
              this, SLOT( close() ) );
@@ -450,7 +474,7 @@ MainWindow::createActionsMonitor()
     // connect again: the host, the transport and the port of the last time
     // (the options; localhost by default)
     M_connect_monitor_act = new QAction( tr( "&Connect" ), this );
-    M_connect_monitor_act->setShortcut( Qt::CTRL | Qt::Key_C );
+    M_connect_monitor_act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_C ) );
     M_connect_monitor_act->setStatusTip( tr( "Connect to the rcssserver again (the last host, transport and port; localhost by default)" ) );
     M_connect_monitor_act->setToolTip( tr( "Connect to the rcssserver again (" ) + M_connect_monitor_act->shortcut().toString()
                                        + tr( "; Monitor > Connect to ... for another server)" ) );
@@ -491,7 +515,7 @@ MainWindow::createActionsLogPlayer()
     {
         QAction * act = new QAction( tr( "Live Mode" ), this );
         act->setIcon( UIIcon::fromName( "live_mode" ) );
-        act->setShortcut( Qt::CTRL | Qt::Key_L );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_L ) );
         act->setStatusTip( tr( "Set monitor to live mode.(" )
                            + act->shortcut().toString() + tr( ")" ) );
         act->setToolTip( act->statusTip() );
@@ -565,7 +589,7 @@ MainWindow::createActionsLogPlayer()
     {
        QAction * act = new QAction( tr( "Decelerate" ), this );
         act->setIcon( UIIcon::fromName( "slower" ) );
-        act->setShortcut( Qt::CTRL | Qt::Key_Down );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_Down ) );
         act->setStatusTip( tr( "Decelerate the replaying speed.(" )
                            + act->shortcut().toString() + tr( ")" ) );
         act->setToolTip( act->statusTip() );
@@ -578,7 +602,7 @@ MainWindow::createActionsLogPlayer()
     {
         QAction * act = new QAction( tr( "Accelerate" ), this );
         act->setIcon( UIIcon::fromName( "faster" ) );
-        act->setShortcut( Qt::CTRL | Qt::Key_Up );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_Up ) );
         act->setStatusTip( tr( "Accelerate the replaying speed.(" )
                            + act->shortcut().toString() + tr( ")" ) );
         act->setToolTip( act->statusTip() );
@@ -658,7 +682,7 @@ MainWindow::createActionsReferee()
 {
     // kick off
     M_kick_off_act = new QAction( tr( "&KickOff" ), this );
-    M_kick_off_act->setShortcut( Qt::CTRL | Qt::Key_K );
+    M_kick_off_act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_K ) );
     M_kick_off_act->setStatusTip( tr( "Send kick-off command." ) );
     M_kick_off_act->setToolTip( tr( "Kick off (" ) + M_kick_off_act->shortcut().toString() + tr( "; when connected)" ) );
     M_kick_off_act->setIcon( UIIcon::fromName( "kick_off" ) );
@@ -755,7 +779,7 @@ MainWindow::createActionsView()
              this, [this]( QAction * act ) { viewFrom( static_cast< Viewpoint >( act->data().toInt() ) ); } );
 
     M_next_viewpoint_act = new QAction( tr( "Next Viewpoint" ), this );
-    M_next_viewpoint_act->setShortcut( Qt::CTRL | Qt::Key_I );
+    M_next_viewpoint_act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_I ) );
     M_next_viewpoint_act->setStatusTip( tr( "Put the free camera of the 3D view at the next viewpoint of the whole pitch. (" )
                                         + M_next_viewpoint_act->shortcut().toString() + tr( ")" ) );
     connect( M_next_viewpoint_act, SIGNAL( triggered() ),
@@ -767,7 +791,7 @@ MainWindow::createActionsView()
 
     // menu bar
     M_toggle_menu_bar_act = new QAction( tr( "Menu Bar" ), this );
-    M_toggle_menu_bar_act->setShortcut( Qt::CTRL | Qt::Key_M );
+    M_toggle_menu_bar_act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_M ) );
     M_toggle_menu_bar_act->setCheckable( true );
     M_toggle_menu_bar_act->setChecked( Options::instance().showMenuBar() );
     M_toggle_menu_bar_act->setStatusTip( tr( "Show/Hide menu bar." ) );
@@ -825,9 +849,9 @@ MainWindow::createActionsView()
              this, SLOT( toggleFullScreen() ) );
     this->addAction( M_full_screen_act );
     //(void) new QShortcut( Qt::ALT | Qt::Key_Enter, this, SLOT( toggleFullScreen() ) );
-    (void) new QShortcut( Qt::ALT | Qt::Key_Return,
+    (void) new QShortcut( key_sequence( Qt::ALT, Qt::Key_Return ),
                           this, SLOT( toggleFullScreen() ) );
-    (void) new QShortcut( Qt::ALT | Qt::Key_Enter,
+    (void) new QShortcut( key_sequence( Qt::ALT, Qt::Key_Enter ),
                           this, SLOT( toggleFullScreen() ) );
 
     // qt style menu group
@@ -1432,7 +1456,7 @@ MainWindow::createConfigDialog()
     {
         // Ctrl + z
         QAction * act = new QAction( tr( "ZoomOut" ), this );
-        act->setShortcut( Qt::CTRL | Qt::Key_Z );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_Z ) );
         act->setStatusTip( tr( "Zoom out." ) );
         this->addAction( act );
         connect( act, SIGNAL( triggered() ),
@@ -1524,7 +1548,7 @@ MainWindow::createConfigDialog()
     {
         // Ctrl + a
         QAction * act = new QAction( tr( "Show Pointto" ), this );
-        act->setShortcut( Qt::CTRL | Qt::Key_A );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_A ) );
         act->setStatusTip( tr( "Show/Hide player's pointing position." ) );
         this->addAction( act );
         connect( act, SIGNAL( triggered() ),
@@ -1535,7 +1559,7 @@ MainWindow::createConfigDialog()
     {
         // Ctrl + s
         QAction * act = new QAction( tr( "Show Score Board" ), this );
-        act->setShortcut( Qt::CTRL | Qt::Key_S );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_S ) );
         this->addAction( act );
         connect( act, SIGNAL( triggered() ),
                  M_config_dialog, SLOT( toggleShowScoreBoard() ) );
@@ -1543,7 +1567,7 @@ MainWindow::createConfigDialog()
     {
         // Ctrl + b
         QAction * act = new QAction( tr( "Show Ball" ), this );
-        act->setShortcut( Qt::CTRL | Qt::Key_B );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_B ) );
         act->setStatusTip( tr( "Show/Hide ball." ) );
         this->addAction( act );
         connect( act, SIGNAL( triggered() ),
@@ -1552,7 +1576,7 @@ MainWindow::createConfigDialog()
     {
         // Ctrl + p
         QAction * act = new QAction( tr( "Show Players" ), this );
-        act->setShortcut( Qt::CTRL | Qt::Key_P );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_P ) );
         act->setStatusTip( tr( "Show/Hide players." ) );
         this->addAction( act );
         connect( act, SIGNAL( triggered() ),
@@ -1561,7 +1585,7 @@ MainWindow::createConfigDialog()
     {
         // Ctrl + f
         QAction * act = new QAction( tr( "Show Flags" ), this );
-        act->setShortcut( Qt::CTRL | Qt::Key_F );
+        act->setShortcut( key_sequence( Qt::CTRL, Qt::Key_F ) );
         act->setStatusTip( tr( "Show/Hide flags." ) );
         this->addAction( act );
         connect( act, SIGNAL( triggered() ),
@@ -1596,7 +1620,7 @@ MainWindow::createConfigDialog()
         }
         {
             QAction * act = new QAction( QString( "Select Right %1" ).arg( unum ), this );
-            act->setShortcut( QKeySequence( Qt::CTRL | key ) );
+            act->setShortcut( key_sequence( Qt::CTRL, key ) );
             act->setData( unum + 11 );
             act->setStatusTip( QString( "Select right player %1" ).arg( unum ) );
             this->addAction( act );

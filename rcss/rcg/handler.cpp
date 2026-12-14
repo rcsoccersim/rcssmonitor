@@ -35,14 +35,8 @@
 
 #include "handler.h"
 
+#include "detail/byteorder.h"
 #include "util.h"
-
-#ifdef HAVE_ARPA_INET_H
-#include <arpa/inet.h>
-#endif
-#ifdef HAVE_WINDOWS_H
-#include <windows.h>
-#endif
 
 #include <iostream>
 
@@ -78,13 +72,13 @@ Handler::handleDispInfo( const dispinfo_t & dinfo )
 {
     handleLogVersion( REC_VERSION_2 );
 
-    switch ( ntohs( dinfo.mode ) ) {
+    switch ( net_to_host16( dinfo.mode ) ) {
     case SHOW_MODE:
         return handleShowInfo( dinfo.body.show );
         break;
     case MSG_MODE:
         return handleMsg( M_read_time,
-                          ntohs( dinfo.body.msg.board ),
+                          net_to_host16( dinfo.body.msg.board ),
                           std::string( dinfo.body.msg.message ) );
         break;
     case DRAW_MODE:
@@ -93,7 +87,7 @@ Handler::handleDispInfo( const dispinfo_t & dinfo )
     default:
         std::cerr << __FILE__ << ':' << __LINE__
                   << " detect unsupported mode ["
-                  << static_cast< int >( ntohs( dinfo.mode ) ) << ']'
+                  << static_cast< int >( net_to_host16( dinfo.mode ) ) << ']'
                   << std::endl;
         break;
     }
@@ -109,13 +103,13 @@ Handler::handleDispInfo2( const dispinfo_t2 & dinfo2 )
 {
     handleLogVersion( REC_VERSION_3 );
 
-    switch ( ntohs( dinfo2.mode ) ) {
+    switch ( net_to_host16( dinfo2.mode ) ) {
     case SHOW_MODE:
         return handleShowInfo2( dinfo2.body.show );
         break;
     case MSG_MODE:
         return handleMsg( M_read_time,
-                          ntohs( dinfo2.body.msg.board ),
+                          net_to_host16( dinfo2.body.msg.board ),
                           std::string( dinfo2.body.msg.message ) );
         break;
     case PT_MODE:
@@ -130,7 +124,7 @@ Handler::handleDispInfo2( const dispinfo_t2 & dinfo2 )
     default:
         std::cerr << __FILE__ << ':' << __LINE__
                   << " detect unsupported mode ["
-                  << static_cast< int >( ntohs( dinfo2.mode ) ) << ']'
+                  << static_cast< int >( net_to_host16( dinfo2.mode ) ) << ']'
                   << std::endl;
         break;
     }

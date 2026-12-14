@@ -41,6 +41,7 @@
 #include <QVector3D>
 
 #include <cmath>
+#include <numbers>
 
 /*!
   \brief where the cameras of the 3D view are (rcssmonitor-web cameras.ts,
@@ -66,7 +67,7 @@ constexpr float SETTLED = 0.02f; //!< a following camera this near (m) to where 
 constexpr float MIN_DISTANCE = 3.0f; //!< from what it turns around (m)
 constexpr float MAX_DISTANCE = 400.0f;
 constexpr float MIN_POLAR = 0.01f; //!< from straight above (radian): not quite, where the camera's up would be along its view
-constexpr float MAX_POLAR = float( M_PI / 2.0 ) - 0.03f; //!< from straight above (radian): stays above the ground
+constexpr float MAX_POLAR = float( std::numbers::pi / 2.0 ) - 0.03f; //!< from straight above (radian): stays above the ground
 constexpr float DRAG_ZOOM = 0.95f; //!< the distance by 100 pixels of a drag with the middle button up
 
 // the zoom of the keys (Z, X), as the 2D view's

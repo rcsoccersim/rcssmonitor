@@ -42,11 +42,12 @@
 #include <rcss/rcg/types.h>
 
 #include <cmath>
+#include <numbers>
 #include <iterator>
 
 namespace {
 
-constexpr double DEG2RAD = M_PI / 180.0;
+constexpr double DEG2RAD = std::numbers::pi / 180.0;
 
 //! one connected player of the left team at (x, y), the others not in the show
 rcss::rcg::ShowInfoT
@@ -163,7 +164,7 @@ private slots:
                   QVERIFY( std::fabs( list[i].distance - list[i - 1].distance ) < 1.0e-5f );
               }
           }
-          QVERIFY( std::fabs( list.back().distance - 2.0 * 2.0 * M_PI ) < 1.0e-4 );
+          QVERIFY( std::fabs( list.back().distance - 2.0 * 2.0 * std::numbers::pi ) < 1.0e-4 );
 
           // a quarter, from +x toward +y (clockwise on the 2D screen)
           list.clear();

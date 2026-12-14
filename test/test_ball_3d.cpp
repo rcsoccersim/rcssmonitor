@@ -36,6 +36,7 @@
 #include "interpolate.h"
 
 #include <cmath>
+#include <numbers>
 #include <memory>
 
 namespace {
@@ -62,7 +63,7 @@ angleBetween( const QQuaternion & a,
 {
     // of the turn from b to a, without acos (not fine near 0)
     const QQuaternion q = a.normalized() * b.normalized().conjugated();
-    return 2.0f * std::atan2( q.vector().length(), std::fabs( q.scalar() ) ) * 180.0f / float( M_PI );
+    return 2.0f * std::atan2( q.vector().length(), std::fabs( q.scalar() ) ) * 180.0f / float( std::numbers::pi );
 }
 
 //! the frames of a ball rolling along x at 0.2 m a cycle
@@ -138,12 +139,12 @@ private slots:
               // the five corners: every 72 degrees round
               for ( int k = 0; k < 5; ++k )
               {
-                  QCOMPARE( at( 0.97f * Ball3D::PENTAGON, k * 2.0f * float( M_PI ) / 5.0f ), shade );
+                  QCOMPARE( at( 0.97f * Ball3D::PENTAGON, k * 2.0f * float( std::numbers::pi ) / 5.0f ), shade );
               }
               // the middle of an edge: nearer, cos(36 degrees) as far
-              const float apothem = Ball3D::PENTAGON * std::cos( float( M_PI ) / 5.0f );
-              QCOMPARE( at( 0.97f * apothem, float( M_PI ) / 5.0f ), shade );
-              QCOMPARE( at( 1.03f * apothem, float( M_PI ) / 5.0f ), 1.0f );
+              const float apothem = Ball3D::PENTAGON * std::cos( float( std::numbers::pi ) / 5.0f );
+              QCOMPARE( at( 0.97f * apothem, float( std::numbers::pi ) / 5.0f ), shade );
+              QCOMPARE( at( 1.03f * apothem, float( std::numbers::pi ) / 5.0f ), 1.0f );
               // halfway to the neighbor: white
               QCOMPARE( Ball3D::patternAt( c + p.toward[i] ), 1.0f );
           }
@@ -156,7 +157,7 @@ private slots:
               const float z = -1.0f + ( a + 0.5f ) * 2.0f / n; // equal areas
               for ( int b = 0; b < 2 * n; ++b )
               {
-                  const float t = ( b + 0.5f ) * float( M_PI ) / n;
+                  const float t = ( b + 0.5f ) * float( std::numbers::pi ) / n;
                   const float s = std::sqrt( 1.0f - z * z );
                   if ( Ball3D::patternAt( QVector3D( s * std::cos( t ), s * std::sin( t ), z ) ) < 0.5f ) ++dark;
                   ++count;
@@ -188,11 +189,11 @@ private slots:
 
           // the angle, its limit and the fraction
           QVERIFY( std::fabs( angleBetween( Ball3D::roll( 0.0f, 0.0f, 0.03f, 0.04f, RADIUS ), QQuaternion() )
-                              - 0.5f * 180.0f / float( M_PI ) ) < 0.01f );
+                              - 0.5f * 180.0f / float( std::numbers::pi ) ) < 0.01f );
           QVERIFY( std::fabs( angleBetween( Ball3D::roll( 0.0f, 0.0f, 2.0f, 0.0f, RADIUS ), QQuaternion() )
-                              - Ball3D::MAX_ROLL * 180.0f / float( M_PI ) ) < 0.01f );
+                              - Ball3D::MAX_ROLL * 180.0f / float( std::numbers::pi ) ) < 0.01f );
           QVERIFY( std::fabs( angleBetween( Ball3D::roll( 0.0f, 0.0f, d, 0.0f, RADIUS, 0.25f ), QQuaternion() )
-                              - 0.25f * 180.0f / float( M_PI ) ) < 0.01f );
+                              - 0.25f * 180.0f / float( std::numbers::pi ) ) < 0.01f );
           QCOMPARE( Ball3D::roll( 1.0f, 2.0f, 1.0f, 2.0f, RADIUS ), QQuaternion() );
 
           // the point on the ground stays where it was (no slide) a small way on
@@ -228,7 +229,7 @@ private slots:
           QCOMPARE( spin.frameCount(), std::size_t( 30 ) );
           QCOMPARE( spin.turnAt( frames, 0, 1, 0.0 ), QQuaternion() );
           // 2 radians a cycle about -z
-          const QQuaternion step = QQuaternion::fromAxisAndAngle( 0.0f, 0.0f, -1.0f, 2.0f * 180.0f / float( M_PI ) );
+          const QQuaternion step = QQuaternion::fromAxisAndAngle( 0.0f, 0.0f, -1.0f, 2.0f * 180.0f / float( std::numbers::pi ) );
           QQuaternion expected;
           for ( std::size_t i = 0; i < 30; ++i )
           {
@@ -238,7 +239,7 @@ private slots:
           }
           // a quarter of the way on
           const QQuaternion at5 = spin.turnAt( frames, 5, 5, 0.0 );
-          const QQuaternion quarter = QQuaternion::fromAxisAndAngle( 0.0f, 0.0f, -1.0f, 0.5f * 180.0f / float( M_PI ) );
+          const QQuaternion quarter = QQuaternion::fromAxisAndAngle( 0.0f, 0.0f, -1.0f, 0.5f * 180.0f / float( std::numbers::pi ) );
           QVERIFY( angleBetween( spin.turnAt( frames, 5, 6, 0.25 ), quarter * at5 ) < 0.01f );
           QCOMPARE( spin.turnAt( frames, 5, 5, 0.25 ), at5 ); // no next
           QCOMPARE( spin.turnAt( frames, 99, 99, 0.0 ), spin.turnAt( frames, 29, 29, 0.0 ) ); // beyond the end
@@ -304,7 +305,7 @@ private slots:
           // another radius: rolled again, by half as much on a ball twice as large
           spin.update( another, 2.0f * RADIUS );
           QVERIFY( std::fabs( angleBetween( spin.turnAt( another, 1, 1, 0.0 ), QQuaternion() )
-                              - 1.0f * 180.0f / float( M_PI ) ) < 0.01f );
+                              - 1.0f * 180.0f / float( std::numbers::pi ) ) < 0.01f );
           spin.clear();
           QCOMPARE( spin.frameCount(), std::size_t( 0 ) );
           QCOMPARE( spin.turnAt( another, 3, 3, 0.0 ), QQuaternion() );

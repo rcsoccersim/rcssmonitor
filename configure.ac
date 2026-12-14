@@ -4,9 +4,6 @@
 AC_PREREQ(2.61)
 AC_INIT([rcssmonitor],[20.0.0-beta.1],[https://github.com/rcsoccersim/rcssmonitor])
 
-#LT_PREREQ(2.2.4)
-
-#AM_INIT_AUTOMAKE([gnu 1.7.2 check-news dist-bzip2 dist-zip])
 AM_INIT_AUTOMAKE([gnu 1.7.2 check-news foreign])
 AC_CONFIG_SRCDIR([config.h.in])
 AC_CONFIG_HEADERS([config.h])
@@ -35,7 +32,6 @@ AC_PROG_CXX
 AC_CHECK_LIB([m], [cos],
              [LIBS="-lm $LIBS"],
              [AC_MSG_ERROR([*** -lm not found! ***])])
-#AC_CHECK_LIB([z], [deflate])
 AX_CHECK_ZLIB([],
               [AC_MSG_NOTICE(Zlib not found.)])
 
@@ -57,36 +53,6 @@ AS_IF([test "x$with_libdeflate" != xno],
              [AC_MSG_ERROR([*** libdeflate not found ***])])])
 AC_SUBST([LIBDEFLATE_LIBS])
 
-
-##################################################
-# Checks for header files.
-##################################################
-
-AC_CHECK_HEADERS([arpa/inet.h],
-                 break,
-                 [AC_MSG_ERROR([*** arpa/inet.h not found ***])])
-
-##################################################
-# Checks for typedefs, structures, and compiler characteristics.
-##################################################
-
-AC_HEADER_STDBOOL
-AC_C_INLINE
-AC_C_CONST
-AC_TYPE_INT16_T
-AC_TYPE_INT32_T
-AC_TYPE_SIZE_T
-AC_HEADER_TIME
-AC_TYPE_UINT16_T
-AC_TYPE_UINT32_T
-
-##################################################
-# Checks for library functions.
-##################################################
-
-AC_FUNC_ERROR_AT_LINE
-AC_CHECK_FUNCS([memset rint strtol pow sqrt])
-
 # ----------------------------------------------------------
 # check Qt
 
@@ -96,9 +62,10 @@ if test "x$have_qt" != "xyes"; then
 fi
 
 # ----------------------------------------------------------
-# check C++
+# check C++: C++20, for std::endian
+# (docs/plan/2026-12-12-00_windows-wsl2.md, D1 and S2)
 
-AX_CXX_COMPILE_STDCXX_17(noext)
+AX_CXX_COMPILE_STDCXX([20], [noext], [mandatory])
 
 # ----------------------------------------------------------
 # check Qt WebSockets
@@ -145,15 +112,6 @@ if test "x$have_qt_multimedia" = "xyes"; then
   AC_DEFINE([HAVE_QT_MULTIMEDIA], [1], [Define to 1 if Qt Multimedia is available.])
 fi
 AM_CONDITIONAL([HAVE_QT_MULTIMEDIA], [test "x$have_qt_multimedia" = "xyes"])
-
-# ----------------------------------------------------------
-# check boost
-
-#AX_BOOST_BASE([1.38.0])
-#AX_BOOST_SYSTEM
-#AX_BOOST_PROGRAM_OPTIONS
-#CPPFLAGS="$CPPFLAGS $BOOST_CPPFLAGS"
-#LDFLAGS="$LDFLAGS $BOOST_LDFLAGS"
 
 # ----------------------------------------------------------
 AC_CONFIG_FILES([Makefile

@@ -51,6 +51,7 @@ endfunction()
 
 rcssmonitor_add_test(rcg_parser rcssrcg Qt${QT_VERSION_MAJOR}::Core)
 rcssmonitor_add_test(rcg_util rcssrcg Qt${QT_VERSION_MAJOR}::Core)
+rcssmonitor_add_test(rcg_byteorder rcssrcg Qt${QT_VERSION_MAJOR}::Core)
 rcssmonitor_add_test(disp_holder rcssmonitor_core)
 rcssmonitor_add_test(log_player rcssmonitor_core)
 rcssmonitor_add_test(overlay_math rcssmonitor_core)

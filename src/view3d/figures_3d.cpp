@@ -45,6 +45,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <numbers>
 #include <limits>
 
 namespace {
@@ -1266,7 +1267,7 @@ Figures3D::gaitOf( const FigureInstance & figure ) const
     const float speed = std::hypot( figure.motion.vx, figure.motion.vy );
     const float toward = ( speed < 1.0e-3f
                            ? 0.0f
-                           : std::atan2( figure.motion.vy, figure.motion.vx ) - figure.body * float( M_PI ) / 180.0f );
+                           : std::atan2( figure.motion.vy, figure.motion.vx ) - figure.body * float( std::numbers::pi ) / 180.0f );
     gait.ways = m.strides.mixAt( speed, toward );
     const std::vector< GaitClip > & a = wayClips( gait.ways.a );
     const std::vector< GaitClip > & b = wayClips( gait.ways.b );
@@ -1284,13 +1285,13 @@ Figures3D::twistOf( const FigureInstance & figure ) const
 {
     const float speed = std::hypot( figure.motion.vx, figure.motion.vy );
     if ( speed < 1.0e-3f ) return 0.0f;
-    const float toward = std::atan2( figure.motion.vy, figure.motion.vx ) - figure.body * float( M_PI ) / 180.0f;
+    const float toward = std::atan2( figure.motion.vy, figure.motion.vx ) - figure.body * float( std::numbers::pi ) / 180.0f;
     const GaitWays & ways = motion().strides;
     if ( ways.sideways() )
     {
         // up to GaitWays::TWIST_FULL from forward or backward, the clips
         // mixed for the rest (as the gait table takes their strides)
-        return ways.twistAt( toward ) * 180.0f / float( M_PI ) * gaitOf( figure ).moving;
+        return ways.twistAt( toward ) * 180.0f / float( std::numbers::pi ) * gaitOf( figure ).moving;
     }
     // toward 45 degrees from the body, the hips turn as far: the most;
     // toward 90 (sideways, where the gait turns between forward and
@@ -1323,7 +1324,7 @@ Figures3D::modelMatrix( const GltfModel & body,
     const float accel = std::hypot( ax, ay );
     if ( accel > 1.0e-3f )
     {
-        const float rad = figure.body * float( M_PI ) / 180.0f;
+        const float rad = figure.body * float( std::numbers::pi ) / 180.0f;
         const float forward = ax * std::cos( rad ) + ay * std::sin( rad );
         const float left = ax * std::sin( rad ) - ay * std::cos( rad );
         m.rotate( TILT_MAX * std::tanh( accel / TILT_ACCELERATION ),
@@ -1593,7 +1594,7 @@ Figures3D::turnAngle( const GltfModel & model,
         // the way the hips face, from the left thigh's place to the right's:
         // facing +z the left is +x; turning right turns +x toward +z
         const QVector3D across = global[left].column( 3 ).toVector3D() - global[right].column( 3 ).toVector3D();
-        const float way = std::atan2( across.z(), across.x() ) * 180.0f / float( M_PI );
+        const float way = std::atan2( across.z(), across.x() ) * 180.0f / float( std::numbers::pi );
         if ( turns.empty() )
         {
             start = before = unwrapped = way;
@@ -1909,7 +1910,7 @@ Figures3D::act( const Body & b,
                                aboutY( turn ) );
         }
         const float pitch = std::max( POINT_PITCH_MIN,
-                                      std::atan2( actions.point_distance, POINT_SHOULDER ) * 180.0f / float( M_PI ) );
+                                      std::atan2( actions.point_distance, POINT_SHOULDER ) * 180.0f / float( std::numbers::pi ) );
         setArm( b, pose, arm, { pitch, way, 10.0f }, true );
     }
 }

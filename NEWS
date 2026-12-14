@@ -24,6 +24,8 @@
   * Support Qt 6 (6.4 or later). Qt 5.15 is still supported. CMake uses
     Qt 6 if it is found.
 
+  * Require a C++20 compiler, e.g. GCC 13 of Ubuntu 24.04.
+
   * Make CMake the official build. The README describes CMake only, and
     docs/build.md describes the details, including the autotools build,
     which is kept with Qt 5 only (without the 3D view). Add
@@ -35,6 +37,12 @@
 
   * Stop providing the AppImage. Build from the source (docs/build.md),
     or view game logs with the browser version, rcssmonitor-web.
+
+  * Add docs/windows.md, a tutorial, step by step, to build and run
+    rcssmonitor in Ubuntu on WSL2 on Windows, for those who are new to
+    WSL and Ubuntu. It also tells what to do when the text is small,
+    when the drawing is slow, and in the mirrored mode of the network of
+    WSL.
 
   * Renew the tool bar after the browser version: the buttons to open a
     game log, to connect, to disconnect and to kick off, Live Delay and
@@ -122,6 +130,14 @@
     "Connect to ..." dialog can also select the transport.
 
   * Fix the reception of UDP messages of 8192 bytes or longer.
+
+  * Fix the negative body angles of the players in the game logs v1
+    and v2 and in the monitor protocol v1: they were read as 65536 plus
+    the angle, and the players were drawn 16 degrees off.
+
+  * Connect to the server by UDP at the IPv4 address of the host (e.g.
+    of localhost) with a socket of IPv4, as rcssserver receives UDP by
+    IPv4 only.
 
 [19.0.1]
   * Fix defects in text drawing.

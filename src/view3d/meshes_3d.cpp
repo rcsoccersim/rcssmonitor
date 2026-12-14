@@ -40,6 +40,7 @@
 #include <QVector3D>
 
 #include <cmath>
+#include <numbers>
 #include <utility>
 
 namespace {
@@ -105,7 +106,7 @@ cylinder( const int segments )
     // corners b0 b1 and the top corners t0 t1
     for ( int i = 0; i < segments; ++i )
     {
-        const double a0 = 2.0 * M_PI * i / segments, a1 = 2.0 * M_PI * ( i + 1 ) / segments;
+        const double a0 = 2.0 * std::numbers::pi * i / segments, a1 = 2.0 * std::numbers::pi * ( i + 1 ) / segments;
         const QVector3D b0 = around_y( a0, 1.0f, -0.5f ), b1 = around_y( a1, 1.0f, -0.5f );
         const QVector3D t0 = around_y( a0, 1.0f, 0.5f ), t1 = around_y( a1, 1.0f, 0.5f );
         const QVector3D n0 = around_y( a0, 1.0f, 0.0f ), n1 = around_y( a1, 1.0f, 0.0f );
@@ -130,8 +131,8 @@ sphere( const int segments,
     // pole j = 0 to the top j = rings). On a unit sphere, the normal is the
     // position itself.
     auto at = [&]( const int i, const int j ) {
-        const double a = 2.0 * M_PI * i / segments;
-        const double b = M_PI * j / rings - M_PI / 2.0;
+        const double a = 2.0 * std::numbers::pi * i / segments;
+        const double b = std::numbers::pi * j / rings - std::numbers::pi / 2.0;
         return around_y( a, float( std::cos( b ) ), float( std::sin( b ) ) );
     };
     for ( int j = 0; j < rings; ++j )
@@ -155,7 +156,7 @@ cone( const int segments )
     std::vector< Vertex3D > v;
     const QVector3D tip( 1.0f, 0.0f, 0.0f ), back( -1.0f, 0.0f, 0.0f );
     auto rim = [&]( const int i ) {
-        const double a = 2.0 * M_PI * i / segments;
+        const double a = 2.0 * std::numbers::pi * i / segments;
         return QVector3D( 0.0f, float( std::cos( a ) ), float( std::sin( a ) ) );
     };
     // around the x axis, segment by segment: the rim corners r0 r1 at x = 0
@@ -182,7 +183,7 @@ ring( const float inner,
     const QVector3D up( 0.0f, 1.0f, 0.0f );
     for ( int i = 0; i < segments; ++i )
     {
-        const double a0 = 2.0 * M_PI * i / segments, a1 = 2.0 * M_PI * ( i + 1 ) / segments;
+        const double a0 = 2.0 * std::numbers::pi * i / segments, a1 = 2.0 * std::numbers::pi * ( i + 1 ) / segments;
         const QVector3D o0 = around_y( a0, outer, 0.0f ), o1 = around_y( a1, outer, 0.0f );
         const QVector3D i0 = around_y( a0, inner, 0.0f ), i1 = around_y( a1, inner, 0.0f );
         // a segment between the inner and the outer circle: two triangles,

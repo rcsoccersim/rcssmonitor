@@ -53,6 +53,7 @@
 
 #include <iostream>
 #include <cmath>
+#include <numbers>
 
 /*-------------------------------------------------------------------*/
 /*!
@@ -464,7 +465,7 @@ FieldCanvas::drawMouseMeasure( QPainter & painter )
     double r = std::sqrt( std::pow( rel.x(), 2.0 ) + std::pow( rel.y(), 2.0 ) );
     double th = ( rel.x() == 0.0 && rel.y() == 0.0
                    ? 0.0
-                   : std::atan2( rel.y(), rel.x() ) * 180.0 / M_PI );
+                   : std::atan2( rel.y(), rel.x() ) * 180.0 / std::numbers::pi );
 
     snprintf( buf, 64,
               "rel(%.2f,%.2f) r%.2f th%.1f",

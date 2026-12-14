@@ -4,7 +4,7 @@
 |---|---|
 | 対象 | rcssmonitor の開発者とメンテナ |
 | 作成日 | 2026-11-25 |
-| 最終更新日 | 2026-12-02 |
+| 最終更新日 | 2026-12-15 |
 | 英語版 | [todo.md](todo.md) (内容は同じ) |
 | 配布 | この文書は配布物 (tarball) に含めない (`.gitattributes` の `docs/dev`) |
 
@@ -44,6 +44,8 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 | T8 | ダウンロードしながらの再生 (ストリーミング) | F5 の対象外 | 中 | 未着手 |
 | T9 | rcl (コマンドのログ) のダウンロード | F5 の対象外 | 中 | 未着手 |
 | T10 | wss:// (TLS) の接続 (リバースプロキシ経由) | [TCP / WebSocket の対象外](../plan/2026-11-06_transport_ja.md) | 中 | 未着手。サーバは TLS に対応していない |
+| T22 | WSL のネットワークのミラーモードで、`127.0.0.1` 宛ての 1472 バイトを超える UDP のデータグラムが落ちることを WSL (microsoft/WSL) に報告する: `127.0.0.1` は `loopback0` (MTU 1500) を通る。そこでは rcssmonitor が rcssserver のメッセージを UDP で受け取れない | [Windows と WSL2 の計画の対象外](../plan/2026-12-12-00_windows-wsl2_ja.md) (D10、§8) | — | 見送り: 報告しないと秋山が決めた (2026-12-14)。回避策 (TCP、eth0 のアドレス、NAT モード) は `docs/windows.md` (計画の Phase 6) で案内する |
+| T23 | WSL のミラーモードで、rcssmonitor が eth0 のアドレスに UDP でつなぐと、試合を表示するまで 10 秒弱かかる (NAT モードと TCP ではすぐに始まる) | Windows と WSL2 の計画の対象外 (4.4.2、§8) | 小 | 未着手。原因は分からない。WSL 2.6.3 (4.4.2) と WSL 3.0.5 (4.6.2) で起きた |
 
 ### 1.3 3D 表示
 
@@ -61,12 +63,23 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
 | T16 | 2D の実装の整理: (1) `src/` を役割ごとのサブディレクトリにする (例: `model`、`geom`、`view`、`view2d`、`view3d`、`app`)。依存の向きをテストで守らせる。(2) `Options` を分け、モデルとビューを分ける | 3D 表示の対象外 (2026-11-17、ユーザ) | 大 | 未着手。計画書を作る |
+| T19 | `rcss/rcg/detail/byteorder.h` の入れ替えの代わりに `std::byteswap` (C++23) を使う | [Windows と WSL2 の計画の対象外](../plan/2026-12-12-00_windows-wsl2_ja.md) (§8) | 小 | 未着手。rcssmonitor が C++23 に移った後 |
+| T20 | `rcss/rcg/types.h` の `UInt32` が、符号なしではなく `std::int32_t` である。`std::uint32_t` にすると、インストールするヘッダと、その型のフィールド (たとえば `ShowInfoT::time_`) の値が変わる | Windows と WSL2 の計画の対象外 (§2.3、§8) | 小 | 未決: librcssrcg の利用者を考えて、変えるかを決める |
+| T21 | インストールしない `rcss/rcg/line_parser.h` を、`rcss/rcg/detail/byteorder.h` と同じく `rcss/rcg/detail/` に移し、インストールしないヘッダをディレクトリでインストールするヘッダと見分けられるようにする | Windows と WSL2 の計画の対象外 (§8) | 小 | 未着手 |
 
 ### 1.5 音
 
 | # | 項目 | 由来 | 規模 | 状態 |
 |---|---|---|---|---|
 | T17 | 笛のほかの効果音 (歓声など) | 総合の計画の対象外 | 中 | 未着手 |
+
+### 1.6 Windows
+
+| # | 項目 | 由来 | 規模 | 状態 |
+|---|---|---|---|---|
+| T24 | Windows でのネイティブのビルドへの対応 (MSYS2 UCRT64。[windows-native_ja.md](windows-native_ja.md)): Windows の CI ジョブ。Linux を前提にしている 5 件のテスト (`config_dialog`、`ui_color_scheme`、`whistle`、`log_cache`、`figure_pack`: `HOME`、`XDG_*`、`~/.rcssmonitor.conf`、ドライブのないパス)。`build/test/` のテストのための librcssrcg の DLL。`rcssmonitor.exe` のアイコン (`src/rcssmonitor.rc` をビルドに入れる) | [Windows と WSL2 の計画の対象外](../plan/2026-12-12-00_windows-wsl2_ja.md) (D12、§8) | 大 | 未着手。今は対応しない (D12) |
+| T25 | Windows 向けのバイナリのリリース: Qt と MinGW の DLL と Qt のプラグイン (たとえば `windeployqt6` で集める)、zip、ライセンスの文書 (LGPL の Qt など)、MSYS2 のない Windows での確認、`docs/dev/release.md` の手順、署名のない実行ファイルへの Windows の警告。先に T24 が要る (対応の方針の見直し、Windows の CI ジョブ、テスト)。20.0.0 で配布をやめた AppImage と同じく、バイナリは保守の負担になる | Windows と WSL2 の計画の対象外 (D14、§8) | 大 | 未決: 始めるなら計画書を作る |
+| T26 | Qt の公式パッケージ (Qt のインストーラ) を使い、MSYS2 を使わない、Windows でのネイティブのビルドの試行。Qt のインストーラの MinGW では: zlib をソースからビルドする (Qt のパッケージには含まれない)。Qt、MinGW、zlib の DLL を `PATH` に足すか、`rcssmonitor.exe` の隣に置く (`windeployqt`。T25 でも要る)。MSVC では、さらに: librcssrcg の DLL のシンボルの書き出し (たとえば `WINDOWS_EXPORT_ALL_SYMBOLS`。そのヘッダにグローバル変数はない)、`-W -Wall` の代わりの MSVC の警告のオプション、`/utf-8` (70 のファイルに ASCII 以外の文字がある)、ビルドして初めて分かるエラー | Windows と WSL2 の計画の対象外 (D16、§8) | 小 (MinGW)、大 (MSVC) | 未着手。秋山が近いうちに、計画とは別に試す |
 
 ## 2. Web 版 (rcssmonitor-web) への移植
 

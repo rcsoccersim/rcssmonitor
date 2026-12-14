@@ -37,6 +37,7 @@
 #include <QtTest>
 #include <QTcpServer>
 #include <QTcpSocket>
+#include <QUdpSocket>
 #ifdef HAVE_QT_WEBSOCKETS
 #include <QWebSocket>
 #include <QWebSocketServer>
@@ -76,6 +77,17 @@ closed_port()
     QTcpServer server;
     server.listen( QHostAddress::LocalHost, 0 );
     return server.serverPort(); // closed when the server is gone
+}
+
+//! an address with its protocol, for the messages of the tests of UDP
+QString
+describe( const QHostAddress & address )
+{
+    const QAbstractSocket::NetworkLayerProtocol protocol = address.protocol();
+    return address.toString()
+        + ( protocol == QAbstractSocket::IPv4Protocol ? QStringLiteral( " (IPv4)" )
+            : protocol == QAbstractSocket::IPv6Protocol ? QStringLiteral( " (IPv6)" )
+            : QStringLiteral( " (IPv4 and IPv6)" ) );
 }
 
 std::unique_ptr< MonitorTransport >
@@ -222,6 +234,124 @@ private slots:
           QVERIFY( ! disconnected.at( 0 ).at( 0 ).toString().isEmpty() );
           QCOMPARE( connected.count(), 0 );
           QVERIFY( ! transport->isOpen() );
+      }
+
+    /*!
+      UDP: a message is sent with a NUL at its end to the port of the
+      server; the reply comes from another port, dedicated to this monitor
+      as rcssserver does, and the next message goes there.
+     */
+    void udp()
+      {
+          // the server receives by IPv4 only, as rcssserver
+          QUdpSocket server;
+          QVERIFY( server.bind( QHostAddress::LocalHost, 0 ) );
+          QUdpSocket dedicated;
+          QVERIFY( dedicated.bind( QHostAddress::LocalHost, 0 ) );
+
+          std::unique_ptr< MonitorTransport > transport = create( MonitorTransport::UDP );
+          QVERIFY( transport );
+          QCOMPARE( transport->type(), MonitorTransport::UDP );
+          QVERIFY( transport->isBinarySafe() );
+
+          QSignalSpy connected( transport.get(), &MonitorTransport::connected );
+          QSignalSpy available( transport.get(), &MonitorTransport::messagesAvailable );
+
+          QString error;
+          QVERIFY( transport->open( QStringLiteral( "127.0.0.1" ), server.localPort(), &error ) );
+          QCOMPARE( transport->peerName(),
+                    QStringLiteral( "udp://127.0.0.1:%1" ).arg( server.localPort() ) );
+          QTRY_COMPARE( connected.count(), 1 );
+          QVERIFY( transport->isOpen() );
+
+          // to the server: the message and a NUL
+          QVERIFY( transport->sendMessage( "(dispinit version 5)" ) );
+          QTRY_VERIFY( server.hasPendingDatagrams() );
+          QByteArray got( static_cast< int >( server.pendingDatagramSize() ), '\0' );
+          QHostAddress monitor_address;
+          quint16 monitor_port = 0;
+          server.readDatagram( got.data(), got.size(), &monitor_address, &monitor_port );
+          QCOMPARE( got, QByteArray( "(dispinit version 5)\0", 21 ) );
+
+          // from the dedicated port: received as it is
+          dedicated.writeDatagram( QByteArray( "(show 1)" ), monitor_address, monitor_port );
+          QTRY_VERIFY( available.count() >= 1 );
+          QByteArray msg;
+          QVERIFY( transport->popMessage( msg ) );
+          QCOMPARE( msg, QByteArray( "(show 1)" ) );
+          QVERIFY( ! transport->popMessage( msg ) );
+
+          // the next message goes to the dedicated port
+          QVERIFY( transport->sendMessage( "(dispstart)" ) );
+          QTRY_VERIFY( dedicated.hasPendingDatagrams() );
+          got.resize( static_cast< int >( dedicated.pendingDatagramSize() ) );
+          dedicated.readDatagram( got.data(), got.size() );
+          QCOMPARE( got, QByteArray( "(dispstart)\0", 12 ) );
+          QVERIFY( ! server.hasPendingDatagrams() );
+
+          transport->close();
+          QVERIFY( ! transport->isOpen() );
+      }
+
+    /*!
+      UDP: for a server of IPv4, the socket is of IPv4, not a dual-stack
+      socket of IPv6, which did not receive the messages of the server in
+      the mirrored mode of WSL (docs/plan/2026-12-12-00_windows-wsl2.md
+      S12). The address of localhost is the one of IPv4, which the server
+      receives by, whichever the system gives first.
+     */
+    void udpIPv4()
+      {
+          QUdpSocket server;
+          QVERIFY( server.bind( QHostAddress::LocalHost, 0 ) );
+
+          for ( const QString & host : { QStringLiteral( "127.0.0.1" ), QStringLiteral( "localhost" ) } )
+          {
+              std::unique_ptr< MonitorTransport > transport = create( MonitorTransport::UDP );
+              QVERIFY( transport );
+              QString error;
+              QVERIFY2( transport->open( host, server.localPort(), &error ), qPrintable( error ) );
+
+              const QUdpSocket * socket = transport->findChild< QUdpSocket * >();
+              QVERIFY( socket );
+              QVERIFY2( socket->localAddress().protocol() == QAbstractSocket::IPv4Protocol,
+                        qPrintable( host + QStringLiteral( ": bound to " ) + describe( socket->localAddress() ) ) );
+
+              QVERIFY( transport->sendMessage( "(dispinit)" ) );
+              QTRY_VERIFY2( server.hasPendingDatagrams(), qPrintable( host ) );
+              QByteArray got( static_cast< int >( server.pendingDatagramSize() ), '\0' );
+              server.readDatagram( got.data(), got.size() );
+              QCOMPARE( got, QByteArray( "(dispinit)\0", 11 ) );
+          }
+      }
+
+    /*!
+      UDP: for a server of IPv6, the socket is of IPv6. Skipped where the
+      local host has no IPv6.
+     */
+    void udpIPv6()
+      {
+          QUdpSocket server;
+          if ( ! server.bind( QHostAddress::LocalHostIPv6, 0 ) )
+          {
+              QSKIP( "no IPv6 on the local host" );
+          }
+
+          std::unique_ptr< MonitorTransport > transport = create( MonitorTransport::UDP );
+          QVERIFY( transport );
+          QString error;
+          QVERIFY2( transport->open( QStringLiteral( "::1" ), server.localPort(), &error ), qPrintable( error ) );
+
+          const QUdpSocket * socket = transport->findChild< QUdpSocket * >();
+          QVERIFY( socket );
+          QVERIFY2( socket->localAddress().protocol() == QAbstractSocket::IPv6Protocol,
+                    qPrintable( QStringLiteral( "bound to " ) + describe( socket->localAddress() ) ) );
+
+          QVERIFY( transport->sendMessage( "(dispinit)" ) );
+          QTRY_VERIFY( server.hasPendingDatagrams() );
+          QByteArray got( static_cast< int >( server.pendingDatagramSize() ), '\0' );
+          server.readDatagram( got.data(), got.size() );
+          QCOMPARE( got, QByteArray( "(dispinit)\0", 11 ) );
       }
 
 #ifdef HAVE_QT_WEBSOCKETS

@@ -48,12 +48,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace Guides3D {
 
 namespace {
 
-constexpr double DEG2RAD = M_PI / 180.0;
+constexpr double DEG2RAD = std::numbers::pi / 180.0;
 
 float
 normalize( const float degree )

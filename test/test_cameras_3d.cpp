@@ -39,6 +39,7 @@
 #include <QVector4D>
 
 #include <cmath>
+#include <numbers>
 
 namespace {
 
@@ -124,7 +125,7 @@ private slots:
           const CameraPose pose = Cameras3D::closeup( 10.0f, -5.0f, 1.0f, 12.0f, 20.0f );
           QVERIFY( near( pose.target, QVector3D( 10.0f, 1.0f, -5.0f ) ) );
           QVERIFY( std::fabs( ( pose.position - pose.target ).length() - 12.0f ) < 1.0e-4f );
-          QVERIFY( std::fabs( elevation( pose ) - 20.0f * float( M_PI ) / 180.0f ) < 1.0e-5f );
+          QVERIFY( std::fabs( elevation( pose ) - 20.0f * float( std::numbers::pi ) / 180.0f ) < 1.0e-5f );
           // from the side of the near touch line (+y of the field)
           QCOMPARE( pose.position.x(), pose.target.x() );
           QVERIFY( pose.position.z() > pose.target.z() );
@@ -214,7 +215,7 @@ private slots:
               pose = camera.update( 0.05, ASPECT, subject );
           }
           QVERIFY( std::fabs( ( pose.position - pose.target ).length() - 30.0f ) < 1.0e-3f );
-          QVERIFY( std::fabs( elevation( pose ) - 60.0f * float( M_PI ) / 180.0f ) < 1.0e-4f );
+          QVERIFY( std::fabs( elevation( pose ) - 60.0f * float( std::numbers::pi ) / 180.0f ) < 1.0e-4f );
       }
 
     //! the options keep the close-up settings within their ranges
@@ -261,7 +262,7 @@ private slots:
           // looking at the center from the direction
           QVERIFY( near( pose.target, QVector3D() ) );
           QCOMPARE( pose.fov_y, Cameras3D::FOV );
-          QVERIFY( std::fabs( ::elevation( pose ) - elevation * float( M_PI ) / 180.0f ) < 1.0e-4f );
+          QVERIFY( std::fabs( ::elevation( pose ) - elevation * float( std::numbers::pi ) / 180.0f ) < 1.0e-4f );
 
           // every corner within 97% across and 85% up and down, and one at the edge
           float edge = 0.0f;
@@ -343,8 +344,8 @@ private slots:
     void fitViewFromTheSide()
       {
           // the closed form of the web version's fitCameraPosition()
-          const float tan_v = std::tan( 17.5f * float( M_PI ) / 180.0f ), tan_h = tan_v * ASPECT;
-          const float e = 32.0f * float( M_PI ) / 180.0f, a = 54.5f, b = 36.0f;
+          const float tan_v = std::tan( 17.5f * float( std::numbers::pi ) / 180.0f ), tan_h = tan_v * ASPECT;
+          const float e = 32.0f * float( std::numbers::pi ) / 180.0f, a = 54.5f, b = 36.0f;
           const float distance = std::max( a / ( 0.97f * tan_h ) + b * std::cos( e ),
                                            b * std::sin( e ) / ( 0.85f * tan_v ) + b * std::cos( e ) );
           const CameraPose pose = Cameras3D::fitView( 90.0f, 32.0f, ASPECT );
@@ -358,7 +359,7 @@ private slots:
           // looking at the ball from the near side, nearer than the whole pitch
           QVERIFY( near( pose.target, QVector3D( 10.0f, 0.0f, -5.0f ) ) );
           QVERIFY( std::fabs( ( pose.position - pose.target ).length() - full * Cameras3D::BROADCAST_ZOOM ) < 1.0e-3f );
-          QVERIFY( std::fabs( elevation( pose ) - 32.0f * float( M_PI ) / 180.0f ) < 1.0e-4f );
+          QVERIFY( std::fabs( elevation( pose ) - 32.0f * float( std::numbers::pi ) / 180.0f ) < 1.0e-4f );
           QCOMPARE( pose.position.x(), 10.0f );
           QVERIFY( pose.position.z() > pose.target.z() );
 
@@ -441,14 +442,14 @@ private slots:
           QVERIFY( std::fabs( elevation( pose ) - 0.03f ) < 1.0e-3f );
           // dragged down far: up to straight above, but not quite
           Cameras3D::orbit( pose, 0.0f, 5000.0f, 800.0f );
-          QVERIFY( std::fabs( elevation( pose ) - ( float( M_PI / 2.0 ) - Cameras3D::MIN_POLAR ) ) < 1.0e-3f );
+          QVERIFY( std::fabs( elevation( pose ) - ( float( std::numbers::pi / 2.0 ) - Cameras3D::MIN_POLAR ) ) < 1.0e-3f );
       }
 
     void pan()
       {
           CameraPose pose = Cameras3D::broadcast( ASPECT, 0.0f, 0.0f );
           const CameraPose start = pose;
-          const float view_height = 2.0f * ( pose.position - pose.target ).length() * std::tan( pose.fov_y * float( M_PI ) / 360.0f );
+          const float view_height = 2.0f * ( pose.position - pose.target ).length() * std::tan( pose.fov_y * float( std::numbers::pi ) / 360.0f );
 
           // a drag to the right across the height: the camera and its target
           // go left by the height of the view at the target

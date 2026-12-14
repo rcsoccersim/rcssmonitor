@@ -4,7 +4,7 @@
 |---|---|
 | For | The developers and the maintainers of rcssmonitor |
 | Created | 2026-11-25 |
-| Last updated | 2026-12-02 |
+| Last updated | 2026-12-15 |
 | Japanese version | [todo_ja.md](todo_ja.md) (same content) |
 | Distribution | This document is not in the distribution (tarball) (`docs/dev` in `.gitattributes`) |
 
@@ -44,6 +44,8 @@ The list of the work not done yet in the whole of rcssmonitor, gathered from wha
 | T8 | Playing while downloading (streaming) | out of scope of F5 | Medium | Not started |
 | T9 | Downloading rcl (the logs of the commands) | out of scope of F5 | Medium | Not started |
 | T10 | wss:// (TLS) connections (through a reverse proxy) | [out of scope of TCP / WebSocket](../plan/2026-11-06_transport.md) | Medium | Not started. The server has no TLS |
+| T22 | Report to WSL (microsoft/WSL) that in the mirrored mode of its network, the UDP datagrams larger than 1472 bytes to `127.0.0.1` are lost: `127.0.0.1` is routed through `loopback0` (MTU 1500). rcssmonitor does not receive the messages of rcssserver by UDP there | [out of scope of the plan of Windows and WSL2](../plan/2026-12-12-00_windows-wsl2.md) (D10, §8) | — | Put off: Hidehisa decided not to report it (2026-12-14). The workarounds (TCP, the address of eth0, the NAT mode) are told in `docs/windows.md` (Phase 6 of the plan) |
+| T23 | The delay of nearly 10 seconds before rcssmonitor shows a game when it connects by UDP to the address of eth0 in the mirrored mode of WSL (it starts at once in the NAT mode and by TCP) | out of scope of the plan of Windows and WSL2 (4.4.2, §8) | Small | Not started. The cause is not known. Seen with WSL 2.6.3 (4.4.2) and WSL 3.0.5 (4.6.2) |
 
 ### 1.3 The 3D view
 
@@ -61,12 +63,23 @@ The list of the work not done yet in the whole of rcssmonitor, gathered from wha
 | # | Item | Origin | Size | State |
 |---|---|---|---|---|
 | T16 | Tidying the 2D implementation: (1) `src/` into subdirectories by role (e.g. `model`, `geom`, `view`, `view2d`, `view3d`, `app`), with the direction of the dependencies kept by a test; (2) `Options` divided, separating the model and the view | out of scope of the 3D view (2026-11-17, the user) | Large | Not started. A plan is written |
+| T19 | `std::byteswap` (C++23) in place of the swaps of `rcss/rcg/detail/byteorder.h` | [out of scope of the plan of Windows and WSL2](../plan/2026-12-12-00_windows-wsl2.md) (§8) | Small | Not started. After rcssmonitor moves to C++23 |
+| T20 | `UInt32` of `rcss/rcg/types.h` is `std::int32_t`, not unsigned. Making it `std::uint32_t` changes an installed header and the values of the fields of that type (e.g. `ShowInfoT::time_`) | out of scope of the plan of Windows and WSL2 (§2.3, §8) | Small | Undecided: whether to change it, with the users of librcssrcg in mind |
+| T21 | Move `rcss/rcg/line_parser.h`, which is not installed, into `rcss/rcg/detail/`, as `rcss/rcg/detail/byteorder.h`, so that the headers not installed are told from the installed ones by the directory | out of scope of the plan of Windows and WSL2 (§8) | Small | Not started |
 
 ### 1.5 Sound
 
 | # | Item | Origin | Size | State |
 |---|---|---|---|---|
 | T17 | Sound effects besides the whistle (cheers and so on) | out of scope of the overall plan | Medium | Not started |
+
+### 1.6 Windows
+
+| # | Item | Origin | Size | State |
+|---|---|---|---|---|
+| T24 | Supporting the native build on Windows (MSYS2 UCRT64; [windows-native.md](windows-native.md)): a CI job on Windows; the 5 tests that assume Linux (`config_dialog`, `ui_color_scheme`, `whistle`, `log_cache`, `figure_pack`: `HOME`, `XDG_*`, `~/.rcssmonitor.conf`, a path without a drive); the DLL of librcssrcg for the tests in `build/test/`; the icon of `rcssmonitor.exe` (`src/rcssmonitor.rc` in the build) | [out of scope of the plan of Windows and WSL2](../plan/2026-12-12-00_windows-wsl2.md) (D12, §8) | Large | Not started. Not supported now (D12) |
+| T25 | Releasing binaries for Windows: the DLLs of Qt and MinGW and the plugins of Qt (e.g. by `windeployqt6`), a zip, the texts of the licenses (Qt under the LGPL and the others), a check on a Windows without MSYS2, the steps in `docs/dev/release.md`, and the warning of Windows on an executable not signed. It needs T24 first (the support reconsidered, a CI job on Windows, the tests). Like the AppImage, which 20.0.0 stopped providing, binaries are a burden to maintain | out of scope of the plan of Windows and WSL2 (D14, §8) | Large | Undecided: a plan is written if it is started |
+| T26 | Trying the native build on Windows with the official packages of Qt (the Qt installer), without MSYS2. With MinGW of the Qt installer: zlib built from its source (the packages of Qt do not have it), and the DLLs of Qt, MinGW and zlib in `PATH` or beside `rcssmonitor.exe` (`windeployqt`), which T25 also needs. With MSVC, besides: the symbols of the DLL of librcssrcg exported (e.g. `WINDOWS_EXPORT_ALL_SYMBOLS`; its headers have no global variables), the options of the warnings for MSVC in place of `-W -Wall`, `/utf-8` (70 files have characters other than ASCII), and the errors found only by building it | out of scope of the plan of Windows and WSL2 (D16, §8) | Small (MinGW), large (MSVC) | Not started. Hidehisa tries it soon, apart from the plan |
 
 ## 2. Porting to the web version (rcssmonitor-web)
 

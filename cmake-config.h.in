@@ -9,10 +9,6 @@
 
 #cmakedefine HAVE_3D_VIEW
 
-#cmakedefine HAVE_WINDOWS_H
-
-#cmakedefine HAVE_ARPA_INET_H
-
 #cmakedefine HAVE_QT_WEBSOCKETS
 
 #cmakedefine HAVE_QT_MULTIMEDIA

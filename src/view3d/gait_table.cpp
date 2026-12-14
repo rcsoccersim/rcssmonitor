@@ -38,6 +38,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 /*-------------------------------------------------------------------*/
 bool
@@ -89,14 +90,14 @@ twistAndWay( const float toward,
              float * twist,
              float * way )
 {
-    const float full = GaitWays::TWIST_FULL * float( M_PI ) / 180.0f;
-    const float quarter = 0.5f * float( M_PI );
-    const float r = std::remainder( toward, float( 2.0 * M_PI ) );
+    const float full = GaitWays::TWIST_FULL * float( std::numbers::pi ) / 180.0f;
+    const float quarter = 0.5f * float( std::numbers::pi );
+    const float r = std::remainder( toward, float( 2.0 * std::numbers::pi ) );
     const float side = ( r < 0.0f ? -1.0f : 1.0f );
     const float d = std::fabs( r );
     // from forward (e: from backward), the hips' turn up to full, then less
     // to none sideways; the clips' way from the hips what is left
-    const float e = ( d <= quarter ? d : float( M_PI ) - d );
+    const float e = ( d <= quarter ? d : float( std::numbers::pi ) - d );
     const float turn = ( e <= full ? e : full * ( quarter - e ) / ( quarter - full ) );
     const float left = ( e <= full ? 0.0f : quarter * ( e - full ) / ( quarter - full ) );
     if ( d <= quarter )
@@ -107,7 +108,7 @@ twistAndWay( const float toward,
     else
     {
         *twist = -side * turn; // the hips' back toward the way gone
-        *way = side * ( float( M_PI ) - left );
+        *way = side * ( float( std::numbers::pi ) - left );
     }
 }
 
@@ -146,10 +147,10 @@ GaitWays::mixAt( const float speed,
     if ( ! sideways() )
     {
         // the way gone from the body direction, from 0 to 180 degrees
-        const float d = std::fabs( std::remainder( toward, float( 2.0 * M_PI ) ) );
+        const float d = std::fabs( std::remainder( toward, float( 2.0 * std::numbers::pi ) ) );
         // forward, or backward, mixed in a band about sideways
-        const float band = BACK_BAND * float( M_PI ) / 180.0f;
-        const float u = std::min( 1.0f, std::max( 0.0f, ( d - ( 0.5f * float( M_PI ) - band ) ) / ( 2.0f * band ) ) );
+        const float band = BACK_BAND * float( std::numbers::pi ) / 180.0f;
+        const float u = std::min( 1.0f, std::max( 0.0f, ( d - ( 0.5f * float( std::numbers::pi ) - band ) ) / ( 2.0f * band ) ) );
         mix.b = Backward;
         mix.t = u * u * ( 3.0f - 2.0f * u );
         mix.stride = forward_stride + ( strideAt( back, speed ) - forward_stride ) * mix.t;
@@ -159,9 +160,9 @@ GaitWays::mixAt( const float speed,
     // between the two ways around the clips' way from the hips turned:
     // forward and a side, or a side and backward
     const float w = std::fabs( clipWay( toward ) );
-    const int side = ( std::remainder( toward, float( 2.0 * M_PI ) ) >= 0.0f ? Right : Left );
+    const int side = ( std::remainder( toward, float( 2.0 * std::numbers::pi ) ) >= 0.0f ? Right : Left );
     float theta = w;
-    if ( w <= 0.5f * float( M_PI ) )
+    if ( w <= 0.5f * float( std::numbers::pi ) )
     {
         mix.a = Forward;
         mix.b = side;
@@ -170,7 +171,7 @@ GaitWays::mixAt( const float speed,
     {
         mix.a = side;
         mix.b = Backward;
-        theta = w - 0.5f * float( M_PI );
+        theta = w - 0.5f * float( std::numbers::pi );
     }
     const float sa = ( mix.a == Forward ? forward_stride : strideAt( strides[mix.a], speed ) );
     const float sb = ( mix.b == Backward ? strideAt( back, speed ) : strideAt( strides[mix.b], speed ) );
@@ -305,7 +306,7 @@ GaitTable::extend( const DispCont & frames )
 
             if ( ! a.isAlive() || ! b.isAlive() ) continue;
             if ( d < 1.0e-4 || d >= TELEPORT ) continue;
-            const double toward = std::atan2( dy, dx ) - a.body_ * M_PI / 180.0;
+            const double toward = std::atan2( dy, dx ) - a.body_ * std::numbers::pi / 180.0;
             if ( M_ways.directional() )
             {
                 // on whichever way, by the stride of the clips mixed for it

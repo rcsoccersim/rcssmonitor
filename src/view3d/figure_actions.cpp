@@ -42,6 +42,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <vector>
 
 namespace {
@@ -128,7 +129,7 @@ public:
           const rcss::rcg::PlayerT & p = player( i );
           const float dx = show( i ).ball_.x_ - p.x_;
           const float dy = show( i ).ball_.y_ - p.y_;
-          const float rad = p.body_ * float( M_PI ) / 180.0f;
+          const float rad = p.body_ * float( std::numbers::pi ) / 180.0f;
           *ahead = dx * std::cos( rad ) + dy * std::sin( rad );
           *right = -dx * std::sin( rad ) + dy * std::cos( rad );
       }
@@ -184,11 +185,11 @@ kickOf( const Frames & frames,
     else
     {
         // not moved: ahead of the body
-        kick.dir_x = std::cos( p.body_ * float( M_PI ) / 180.0f );
-        kick.dir_y = std::sin( p.body_ * float( M_PI ) / 180.0f );
+        kick.dir_x = std::cos( p.body_ * float( std::numbers::pi ) / 180.0f );
+        kick.dir_y = std::sin( p.body_ * float( std::numbers::pi ) / 180.0f );
     }
     kick.ball_radius = ball_radius;
-    kick.way = ( speed > 1.0e-4f ? normalize( std::atan2( dy, dx ) * 180.0f / float( M_PI ) - p.body_ ) : 0.0f );
+    kick.way = ( speed > 1.0e-4f ? normalize( std::atan2( dy, dx ) * 180.0f / float( std::numbers::pi ) - p.body_ ) : 0.0f );
 
     kick.kind = ( speed < FigureActionLog::PASS_SPEED ? KickKind::Tap : KickKind::Pass );
     if ( speed >= FigureActionLog::SHOT_SPEED )
@@ -231,7 +232,7 @@ FigureActionLog::read( const DispCont & frames,
     {
         actions.pointing = true;
         actions.point_distance = std::hypot( drawn.point_x_ - drawn.x_, drawn.point_y_ - drawn.y_ );
-        actions.point_way = normalize( std::atan2( drawn.point_y_ - drawn.y_, drawn.point_x_ - drawn.x_ ) * 180.0f / float( M_PI )
+        actions.point_way = normalize( std::atan2( drawn.point_y_ - drawn.y_, drawn.point_x_ - drawn.x_ ) * 180.0f / float( std::numbers::pi )
                                        - drawn.body_ );
     }
     if ( index >= frames.size()
@@ -305,7 +306,7 @@ FigureActionLog::read( const DispCont & frames,
                                       ? flight->heightAtFrame( before )
                                       : log.show( before ).ball_.z_ );
             actions.caught.way = ( std::hypot( ahead, right ) > 1.0e-4f
-                                   ? std::atan2( right, ahead ) * 180.0f / float( M_PI )
+                                   ? std::atan2( right, ahead ) * 180.0f / float( std::numbers::pi )
                                    : 0.0f );
         }
         break;
