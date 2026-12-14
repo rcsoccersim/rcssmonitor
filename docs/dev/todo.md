@@ -73,6 +73,13 @@ The list of the work not done yet in the whole of rcssmonitor, gathered from wha
 |---|---|---|---|---|
 | T17 | Sound effects besides the whistle (cheers and so on) | out of scope of the overall plan | Medium | Not started |
 
+### 1.6 Windows
+
+| # | Item | Origin | Size | State |
+|---|---|---|---|---|
+| T24 | Supporting the native build on Windows (MSYS2 UCRT64; [windows-native.md](windows-native.md)): a CI job on Windows; the 5 tests that assume Linux (`config_dialog`, `ui_color_scheme`, `whistle`, `log_cache`, `figure_pack`: `HOME`, `XDG_*`, `~/.rcssmonitor.conf`, a path without a drive); the DLL of librcssrcg for the tests in `build/test/`; the icon of `rcssmonitor.exe` (`src/rcssmonitor.rc` in the build) | [out of scope of the plan of Windows and WSL2](../plan/2026-12-12-00_windows-wsl2.md) (D12, §8) | Large | Not started. Not supported now (D12) |
+| T25 | Releasing binaries for Windows: the DLLs of Qt and MinGW and the plugins of Qt (e.g. by `windeployqt6`), a zip, the texts of the licenses (Qt under the LGPL and the others), a check on a Windows without MSYS2, the steps in `docs/dev/release.md`, and the warning of Windows on an executable not signed. It needs T24 first (the support reconsidered, a CI job on Windows, the tests). Like the AppImage, which 20.0.0 stopped providing, binaries are a burden to maintain | out of scope of the plan of Windows and WSL2 (D14, §8) | Large | Undecided: a plan is written if it is started |
+
 ## 2. Porting to the web version (rcssmonitor-web)
 
 Of the features added to the desktop version for 20.0.0 (F1 to F6 of the [overall plan](../plan/2026-11-22-00_v20-features.md)), whether they go into the web version. Decided by the user on 2026-11-25 (U21 of the overall plan).

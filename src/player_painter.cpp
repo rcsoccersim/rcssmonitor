@@ -51,10 +51,11 @@
 #include <cstring>
 #include <cstdio>
 #include <cmath>
+#include <numbers>
 #include <iterator>
 
 namespace {
-const double DEG2RAD = M_PI / 180.0;
+const double DEG2RAD = std::numbers::pi / 180.0;
 }
 
 /*-------------------------------------------------------------------*/

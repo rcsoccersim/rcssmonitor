@@ -43,6 +43,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <iostream>
 
 /*-------------------------------------------------------------------*/
@@ -274,7 +275,7 @@ FieldPainter::drawPenaltyAreaLines( QPainter & painter ) const
     double pen_circle_y_degree_abs
         = std::acos( ( Options::PENALTY_AREA_LENGTH - Options::PENALTY_SPOT_DIST )
                      / Options::PENALTY_CIRCLE_R )
-        * ( 180.0 / M_PI );
+        * ( 180.0 / std::numbers::pi );
     int span_angle = qRound( pen_circle_y_degree_abs * 2.0 * 16 );
     int pen_circle_r = opt.scale( Options::PENALTY_CIRCLE_R );
     int pen_circle_size = opt.scale( Options::PENALTY_CIRCLE_R * 2.0 );

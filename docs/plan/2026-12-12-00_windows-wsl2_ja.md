@@ -19,7 +19,7 @@
 | 2 | std::endian によるバイトオーダー (§4.2。D1、D6、D7、S4〜S9) | 4.2.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/94 |
 | 3 | ビルドの使われていない検査 (§4.3。D4、D8、D9、S10、S11) | 4.3.2 (2026-12-13) | https://github.com/rcsoccersim/rcssmonitor/issues/95 |
 | 4 | WSL のミラーモードでの UDP (§4.4。D1、D10、S12〜S14) | 4.4.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/96 |
-| 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、S15) | — | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
+| 5 | Windows でのネイティブのビルドの試行 (§4.5。D2、D11〜D15、S15) | 4.5.2 (2026-12-14) | https://github.com/rcsoccersim/rcssmonitor/issues/97 |
 | 6 | WSL2 での rcssmonitor のチュートリアル (§4.6。D3、S17〜S19) | — | https://github.com/rcsoccersim/rcssmonitor/issues/98 |
 
 ## 1. 目的と方針
@@ -123,6 +123,11 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | D8 | Phase 3 では、コメントにした検査 (§2.5: `configure.ac` の `LT_PREREQ`、古い `AM_INIT_AUTOMAKE`、`AC_CHECK_LIB([z], [deflate])`、Boost の節。`CMakeLists.txt` の Boost の節) と、そのコメントの中でだけマクロが使われていた `m4/ax_boost_base.m4`、`m4/ax_boost_program_options.m4`、`m4/ax_boost_system.m4` も消す | 2026-12-13 | Phase 3 の初め |
 | D9 | Phase 3 では、`src/options.cpp` の、コンパイルされることのない Boost.ProgramOptions によるコマンドラインの解析 (§2.5) も、`USE_Q_COMMAND_LINE_PARSER` とともに消し、QCommandLineParser を条件なしで使う。QCommandLineParser を常に使えると想定してよいかを秋山が尋ねた: Qt 5.2 から Qt Core にあり、rcssmonitor は Qt 5.15 か Qt 6.4 を求める。これまでのどのビルドもすでに使っており、`src/export_batch.cpp` は条件なしで使う。Ubuntu の Qt 5 と Qt 6 にはある (`QT_FEATURE_commandlineparser`)。Boost による解析には、オプションのおよそ半分 (書き出し、Live Delay、3D 表示など) がなかった | 2026-12-13 | Phase 3 の初め |
 | D10 | Phase 4 では、WSL のミラーモードで rcssmonitor が UDP で受け取れるようにはしない: S14 の確認 (4.4.2) で、そのモードでは WSL が `127.0.0.1` を `loopback0` (MTU 1500) に通し、そこで 1472 バイトを超える UDP のデータグラムが落ちることが分かった。rcssserver のメッセージの多くはそれより大きい (たとえばプロトコル v5 の `show` は 2104 バイト) ので、rcssmonitor では直せない。IPv4 のソケットの変更は残す: UDP を IPv4 だけで受ける rcssserver に合い、`localhost` で `::1` を先に返す環境でも `127.0.0.1` を使う。その NEWS の項目では WSL に触れない。`docs/windows.md` (Phase 6) で、ミラーモードでは TCP を使うか、UDP なら eth0 のアドレスにつなぐよう案内する。rcssserver の追従 Issue (S20) では、7 節の注意を消すのではなく、理由と回避策を書き足す。WSL には報告しない (T22) | 2026-12-14 | Phase 4 の中。S14 の確認の後 |
+| D11 | Phase 5: Windows でのツールチェインは MSYS2 UCRT64 とする (S15) | 2026-12-14 | Phase 5 の初め |
+| D12 | 試行 (4.5.2) の後: Windows でのネイティブのビルドは未サポートのままとする。ビルドと起動だけを直す: `math.h` の定数 (D15) と、librcssrcg の DLL を `rcssmonitor.exe` の隣に置くこと。Windows の CI ジョブ、Linux を前提にしたテスト、テストのための DLL、アイコン (`src/rcssmonitor.rc`) は `docs/dev/todo.md` に記録する (T24)。Windows 向けのコードはそのまま残す (D2) | 2026-12-14 | Phase 5 の中。試行の後 |
+| D13 | `docs/windows.md` (Phase 6) ではネイティブのビルドに触れない。開発者向けの文書 `docs/dev/windows-native.md` (と `windows-native_ja.md`) に、試行とその手順を記録する | 2026-12-14 | Phase 5 の中。試行の後 |
+| D14 | Windows 向けのバイナリのリリースはこの計画に含めず、その計画書も今は作らない: `docs/dev/todo.md` に、先に要るもの (対応の方針の見直し、Windows の CI ジョブ、テスト) とともに記録する (T25) | 2026-12-14 | Phase 5 の中。Windows 向けのバイナリのリリースの手順をこの計画で作れるかを秋山が尋ねた後 |
+| D15 | Phase 5 で、ソースとテストのすべての `math.h` の `M_PI` と `M_SQRT1_2` を C++20 の `std::numbers` に置き換える。試行の後の最初の修正だった、`CMakeLists.txt` が Windows で `_USE_MATH_DEFINES` を定義することの代わりとする (4.5.2) | 2026-12-14 | Phase 5 の中。`std::numbers` への置き換えをこの計画で行えるかを秋山が尋ねた後 |
 
 ### 3.2 設計上の判断 (Claude)
 
@@ -153,7 +158,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 
 - Phase 2: ヘッダと関数の名前 (案: S4、S5)。コメントにある ntohs、htons、htonl をどうするか (§2.3)。Phase 2 の初めに決めた (2026-12-13): D6 と D7。
 - Phase 3: コメントにした検査 (§2.5) と `m4/ax_boost_*.m4` も消すか。`src/options.cpp` の、コンパイルされることのない Boost.ProgramOptions のコード (§2.5) を消すか。Phase 3 の初めに決めた (2026-12-13): D8 と D9。
-- Phase 5: Windows でのツールチェイン (案: S15)。試行の後: rcssmonitor が Windows でのネイティブのビルドに対応するか、それに伴って何をするか (`src/rcssmonitor.rc` のアイコンをビルドに入れる、`Q_OS_WIN` の設定ファイル、文書、Windows の CI のジョブ)。難しそうなら、Windows 向けのコードは未サポートのまま残す (D2)。
+- Phase 5: Windows でのツールチェイン (案: S15)。試行の後: rcssmonitor が Windows でのネイティブのビルドに対応するか、それに伴って何をするか (`src/rcssmonitor.rc` のアイコンをビルドに入れる、`Q_OS_WIN` の設定ファイル、文書、Windows の CI のジョブ)。難しそうなら、Windows 向けのコードは未サポートのまま残す (D2)。Phase 5 の初めに決めた (2026-12-14): D11。試行の後: D12〜D15。
 
 ## 4. 設計
 
@@ -279,11 +284,28 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - 秋山が Windows 11 で試す (S15)。見つかった小さな問題は、秋山の判断で Claude が直す。どの修正も Ubuntu と CI でも確かめる。
 - 試行の後、秋山が §3.3 のとおり決める。結果と決定を計画書に記録し、後に回すものは `docs/dev/todo.md` に入れる。
 
+#### 4.5.2 実装 (2026-12-14)
+
+- Phase の初めに: D11。試行の手順を https://github.com/rcsoccersim/rcssmonitor/issues/97 に書いた。
+- 秋山の試行。Windows 11 26H2 (OS ビルド 26300.10253)、MSYS2 UCRT64 (GCC 16.2.0、CMake 4.5.1、Qt 6.12.1) で、Phase 4 の後のこのブランチを使った:
+  - `cmake --build` が `src/sight.cpp` で止まった: `M_PI` が宣言されていない。GNU 拡張なし (D5) では、MinGW の `math.h` は `_USE_MATH_DEFINES` があるときだけ `M_PI` などの定数を定義する。Linux の g++ は C++ で常に `_GNU_SOURCE` を定義する。`-DCMAKE_CXX_FLAGS=-D_USE_MATH_DEFINES` でビルドできた。
+  - `PATH` に `build/rcss/rcg` を足すと (Windows には RPATH がない)、ウィンドウ、ゲームログの再生、2D と 3D の表示、審判のホイッスルが動いた。
+  - WSL の rcssserver への TCP (WSL 2.6.3、NAT モード) では、`localhost` (Windows では `::1`) と WSL のアドレスではつながり、`127.0.0.1` ではつながらなかった。PowerShell の `Test-NetConnection` でも同じだった。rcssserver は TCP を IPv6 のデュアルスタックのソケット (`*:6000`) で待ち受ける。WSL 3.0.5 では `127.0.0.1` でつながった (SRV-05)。
+  - `ctest`: 71 件が通り、7 件がスキップされ (シェルスクリプトの偽の ffmpeg、desktop-file-utils がない、オフスクリーンのプラットフォームに OpenGL がない)、5 件が失敗した: `config_dialog`、`ui_color_scheme`、`whistle`、`log_cache`、`figure_pack`。これらは、Windows の Qt が使わない `HOME` と `XDG_*` を変えるか、`~/.rcssmonitor.conf` (Windows の設定ファイルはカレントディレクトリの `rcssmonitor.ini`) やドライブのないパスを前提にしている。
+- 試行の後に決めた: D12〜D15。
+- `std::numbers` (D15)。36 ファイル (`rcss/rcg/util.cpp`、`src/` の 5 ファイル、`src/view3d/` の 13 ファイル、17 のテスト) で、129 か所の `M_PI` を `std::numbers::pi` に、2 か所の `M_SQRT1_2` (`test/test_gait_table.cpp`) を `std::numbers::sqrt2 / 2` に置き換え、`#include <numbers>` を足し、`M_PI` の予備の定義を消した (`rcss/rcg/util.cpp`、`src/angle_deg.cpp`)。値は同じ: GCC 13.3 で、`std::numbers::pi == M_PI` と `std::numbers::sqrt2 / 2 == M_SQRT1_2` が `static_assert` で成り立つ。
+- `rcss/rcg/CMakeLists.txt`: Windows では、librcssrcg の DLL を `rcssmonitor.exe` のディレクトリに置く (`RUNTIME_OUTPUT_DIRECTORY`。D12)。
+- ChangeLog: Phase 5 の項目 (S16)。NEWS: ネイティブのビルドは未サポートのままで、ユーザから見える変更はないので、項目を足さない。
+- `docs/dev/windows-native.md` と `windows-native_ja.md` (D13): 試行、ビルドと WSL の rcssserver への接続の手順、分かっている問題。
+- `docs/dev/todo.md` と `todo_ja.md`: 新しい節「1.6 Windows」に T24 と T25。
+- コミットの前に確かめたこと (Ubuntu 24.04、GCC 13.3): Qt6 の CMake のビルド (`build`、Debug) で警告はなく、`ctest` は 83 件が通った (OpenGL を使う 5 件はサンドボックスではスキップ)。`rcss/`、`src/`、`test/` に `M_PI`、`M_SQRT1_2`、`_USE_MATH_DEFINES` は残っていない。
+- プッシュの後、`-DCMAKE_CXX_FLAGS` なしでビルドでき、`PATH` に `build/rcss/rcg` を足さずに `rcssmonitor.exe` が起動することを、秋山が Windows で確かめる。
+
 ### 4.6 Phase 6: WSL2 での rcssmonitor のチュートリアル
 
 #### 4.6.1 設計
 
-- `docs/windows.md` (S17)。Phase 5 の結果も、書くと決めたなら書く。
+- `docs/windows.md` (S17)。Phase 5 の結果も、書くと決めたなら書く。D13 で決めた (2026-12-14): `docs/windows.md` ではネイティブのビルドに触れない。
 - リンク、`EXTRA_DIST`、`docs/dev/release.md` (S18)。
 - NEWS (S16)。
 - 秋山が Windows 11 で手順を確かめる (S19)。Markdown のファイルのリンクは `.tmp/` のスクリプトで確かめる。
@@ -326,7 +348,7 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `src/main_window.cpp`、`test/test_view_switch.cpp` | 1 | 19 件の警告 |
 | `README.md` | 1、6 | C++20 (1)。`docs/windows.md` へのリンク (6) |
 | `docs/build.md` | 1、6 | C++20 (1)。`docs/windows.md` へのリンク (6) |
-| `NEWS`、`ChangeLog` | 1、2、3、4、6 | S16 の項目 |
+| `NEWS`、`ChangeLog` | 1、2、3、4、5、6 | S16 の項目 |
 | `rcss/rcg/detail/byteorder.h` (D6) | 2 | 新規 |
 | `rcss/rcg/util.cpp`、`rcss/rcg/handler.cpp`、`rcss/rcg/parser_v2.cpp`、`rcss/rcg/parser_v3.cpp`、`rcss/rcg/types.cpp`、`src/rcg_handler.cpp`、`src/disp_holder.cpp` | 2 | ntohs などの代わりの関数と include。`my_ntohs()` (`src/disp_holder.cpp`)。角度 (`rcss/rcg/util.cpp`) |
 | `rcss/rcg/Makefile.am` | 2 | 新しいヘッダを `noinst_HEADERS` に |
@@ -335,17 +357,19 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 | `m4/ax_boost_*.m4`、`src/options.cpp` | 3 | `m4/ax_boost_*.m4` は削除 (D8)。Boost.ProgramOptions のコード (D9) |
 | `src/udp_monitor_transport.cpp` | 4 | アドレスとソケット |
 | `test/test_monitor_transport.cpp` | 4 | UDP のテスト |
-| (Phase 5 で決めたとおり) | 5 | ネイティブのビルドの修正 |
+| `rcss/rcg/`、`src/`、`src/view3d/`、`test/` の 36 ファイル (4.5.2) | 5 | `M_PI` と `M_SQRT1_2` の代わりに `std::numbers` (D15) |
+| `rcss/rcg/CMakeLists.txt`、`docs/dev/windows-native.md`、`docs/dev/windows-native_ja.md` | 5 | Windows での DLL の場所 (D12)。ネイティブのビルドの記録。新規 (D13) |
 | `docs/windows.md` | 6 | 新規 |
 | `Makefile.am` | 6 | `docs/windows.md` を `EXTRA_DIST` に |
 | `docs/dev/release.md`、`docs/dev/release_ja.md` | 6 | apt のコマンドの確認 |
-| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、4、5 | T19 と T20 (§8)。T21 (2、§8)。T22 と T23 (4、§8)。Phase 5 で後に回すもの |
+| `docs/dev/todo.md`、`docs/dev/todo_ja.md` | (計画)、2、4、5 | T19 と T20 (§8)。T21 (2、§8)。T22 と T23 (4、§8)。T24 と T25 (5、§8) |
 
 ## 8. 対象外
 
 - C++23 に移った後に、このリポジトリの入れ替えの代わりに `std::byteswap` を使うこと。`docs/dev/todo.md` に記録した (T19)。
 - `rcss/rcg/types.h` の `UInt32` が、符号なしではなく `std::int32_t` であること (§2.3)。直すと、インストールするヘッダと、その型のフィールドの値が変わる。`docs/dev/todo.md` に記録した (T20)。
-- Windows でのネイティブのビルドへの対応と、Windows の CI のジョブ: Phase 5 の試行の後に決める (§3.3)。そこで後に回すものは `docs/dev/todo.md` に記録する。
+- Windows でのネイティブのビルドへの対応と、Windows の CI のジョブ: Phase 5 の試行の後に決める (§3.3)。そこで後に回すものは `docs/dev/todo.md` に記録する。D12 で決めた: 対応しない。`docs/dev/todo.md` に記録した (T24)。
+- Windows 向けのバイナリのリリース (D14)。`docs/dev/todo.md` に記録した (T25)。
 - インストールしない `rcss/rcg/line_parser.h` を、`rcss/rcg/detail/byteorder.h` (D6) と同じく `rcss/rcg/detail/` に移すこと。`docs/dev/todo.md` に記録した (T21)。
 - ミラーモードで、`127.0.0.1` 宛ての 1472 バイトを超える UDP のデータグラムが落ちることを WSL に報告すること: 報告しないと秋山が決めた (D10)。`docs/dev/todo.md` に見送りとして記録した (T22)。
 - ミラーモードで、rcssmonitor が eth0 のアドレスに UDP でつなぐときの 10 秒弱の遅れ (4.4.2)。`docs/dev/todo.md` に記録した (T23)。
@@ -414,3 +438,12 @@ rcssserver の `docs/windows.md` は rcssserver の develop にある (https://g
 - 秋山と D10 を決めた。データグラムが落ちることを WSL には報告しないと秋山が決めた。§8 の T22 (見送り) と T23 を `docs/dev/todo.md` と `todo_ja.md` に記録した。NEWS の UDP の項目では WSL に触れないようにした。
 
 この後: 確認の結果を https://github.com/rcsoccersim/rcssmonitor/issues/96 に記録し、rcssserver の追従 Issue (https://github.com/rcsoccersim/rcssserver/issues/186) に D10 を伝える。秋山が Phase 4 を確認し、https://github.com/rcsoccersim/rcssmonitor/issues/96 を閉じる。その後、秋山が開始を確認してから Phase 5 (§4.5) に進む。
+
+### 2026-12-14: Phase 5 (Windows でのネイティブのビルドの試行)
+
+- 秋山の指示で Phase 5 を始めた。初めに D11 を決め、試行の手順を https://github.com/rcsoccersim/rcssmonitor/issues/97 に書いた。
+- 秋山が、Windows 11 で MSYS2 UCRT64 を使ってネイティブのビルドを試した (4.5.2): `-D_USE_MATH_DEFINES` でビルドでき、動き、5 件のテストは Linux を前提にしているので失敗する。WSL 2.6.3 では、Windows の `127.0.0.1` から WSL の rcssserver に TCP で届かず、`localhost` (`::1`) では届いた。
+- 秋山と D12〜D15 を決めた。Windows 向けのバイナリのリリースの手順をこの計画で作れるかを秋山が尋ねた: この計画には含めない (D14)。`std::numbers` への置き換えをこの計画で行えるかを秋山が尋ねた: `_USE_MATH_DEFINES` の代わりに Phase 5 で行う (D15)。
+- D12 と D15 の修正、`docs/dev/windows-native.md` (D13)、`docs/dev/todo.md` の T24 と T25 を実装した (4.5.2)。
+
+この後: コミットとプッシュの後、CI を確かめて https://github.com/rcsoccersim/rcssmonitor/issues/97 に記録し、秋山が Windows でビルドと起動を確かめる。rcssserver の追従 Issue (https://github.com/rcsoccersim/rcssserver/issues/186) に、WSL 2.6.3 では Windows の `127.0.0.1` から WSL の rcssserver に TCP で届かなかったことを伝える (その `docs/windows.md` の 7 節)。その後、秋山が Phase 5 を確認し、Phase 6 の開始を確認してから Phase 6 (§4.6) に進む。

@@ -42,11 +42,7 @@
 #include <sstream>
 #include <cstring>
 #include <cmath>
-
-#ifndef M_PI
-//! pi value
-#define M_PI 3.14159265358979323846
-#endif
+#include <numbers>
 
 namespace {
 const float DEG2RADF = 3.14159265358979323846f / 180.0f;
@@ -297,7 +293,7 @@ convert( const Side side,
     to.enable = from.mode;
     to.side = host_to_net16( static_cast< Int16 >( side ) );
     to.unum = host_to_net16( static_cast< Int16 >( unum ) );
-    to.angle = host_to_net16( static_cast< Int16 >( rint( nltohd( from.body_angle ) * 180.0 / M_PI ) ) );
+    to.angle = host_to_net16( static_cast< Int16 >( rint( nltohd( from.body_angle ) * 180.0 / std::numbers::pi ) ) );
     to.x = hdtons( nltohd( from.x ) );
     to.y = hdtons( nltohd( from.y ) );
 }

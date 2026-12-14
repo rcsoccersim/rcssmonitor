@@ -43,12 +43,13 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace PlayerCamera3D {
 
 namespace {
 
-constexpr float DEG2RAD = float( M_PI / 180.0 );
+constexpr float DEG2RAD = float( std::numbers::pi / 180.0 );
 
 float
 clamp( const float v,

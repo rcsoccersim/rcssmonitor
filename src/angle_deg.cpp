@@ -35,12 +35,9 @@
 
 #include "angle_deg.h"
 
-#ifndef M_PI
-//! PI value macro
-#define M_PI 3.14159265358979323846
-#endif
+#include <numbers>
 
 const double AngleDeg::EPSILON = 1.0e-5;
 
-const double AngleDeg::DEG2RAD = M_PI / 180.0;
-const double AngleDeg::RAD2DEG = 180.0 / M_PI;
+const double AngleDeg::DEG2RAD = std::numbers::pi / 180.0;
+const double AngleDeg::RAD2DEG = 180.0 / std::numbers::pi;

@@ -36,6 +36,7 @@
 #include "test_gltf.h"
 
 #include <cmath>
+#include <numbers>
 
 namespace {
 
@@ -724,7 +725,7 @@ private slots:
               const float time = walk.duration * k / 40;
               std::vector< NodeTransform > local = M_model.rest;
               M_model.sample( walk, std::min( time, walk.duration - 1.0e-4f ), local );
-              const QVector3D at = local[root].t + ahead * std::sin( float( M_PI ) * k / 40 );
+              const QVector3D at = local[root].t + ahead * std::sin( float( std::numbers::pi ) * k / 40 );
               t.times.push_back( time );
               t.values.insert( t.values.end(), { at.x(), at.y(), at.z() } );
           }

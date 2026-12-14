@@ -38,6 +38,7 @@
 #include <QVector2D>
 
 #include <cmath>
+#include <numbers>
 #include <memory>
 
 namespace {
@@ -302,7 +303,7 @@ private slots:
     */
     void waysMixed()
       {
-          const auto rad = []( const float degree ) { return degree * float( M_PI ) / 180.0f; };
+          const auto rad = []( const float degree ) { return degree * float( std::numbers::pi ) / 180.0f; };
           GaitWays ways;
           ways.strides[GaitWays::Forward] = strides();
           QVERIFY( ! ways.directional() );
@@ -416,8 +417,8 @@ private slots:
     */
     void twist()
       {
-          const auto rad = []( const float degree ) { return degree * float( M_PI ) / 180.0f; };
-          const auto deg = []( const float radian ) { return radian * 180.0f / float( M_PI ); };
+          const auto rad = []( const float degree ) { return degree * float( std::numbers::pi ) / 180.0f; };
+          const auto deg = []( const float radian ) { return radian * 180.0f / float( std::numbers::pi ); };
           GaitWays ways;
           ways.strides[GaitWays::Forward] = strides();
           QCOMPARE( ways.twistAt( rad( 20.0f ) ), 0.0f );
@@ -465,14 +466,14 @@ private slots:
           QVERIFY( near( t.motion( 0, 5, 5, 0.0 ).gait - start, 5 * 0.2 / 1.5 ) );
           // sideways (facing +y, going +x: to the left) at 1 m/s
           t.update( straight( 6, 1.0f, 90.0f ), 0.1 );
-          const GaitWays::Mix left = ways.mixAt( 1.0f, float( -0.5 * M_PI ) );
+          const GaitWays::Mix left = ways.mixAt( 1.0f, float( -0.5 * std::numbers::pi ) );
           QCOMPARE( left.b, int( GaitWays::Left ) );
           QVERIFY( near( t.motion( 0, 5, 5, 0.0 ).gait - t.motion( 0, 0, 0, 0.0 ).gait, 5 * 0.1 / left.stride ) );
           // diagonally back and to the right at 1.5 m/s
           DispCont diagonal;
-          for ( int i = 0; i < 6; ++i ) diagonal.push_back( frame( { { 0, -0.15f * i * float( M_SQRT1_2 ), 0.15f * i * float( M_SQRT1_2 ), 0.0f } } ) );
+          for ( int i = 0; i < 6; ++i ) diagonal.push_back( frame( { { 0, -0.15f * i * float( std::numbers::sqrt2 / 2 ), 0.15f * i * float( std::numbers::sqrt2 / 2 ), 0.0f } } ) );
           t.update( diagonal, 0.1 );
-          const GaitWays::Mix back_right = ways.mixAt( 1.5f, float( 0.75 * M_PI ) );
+          const GaitWays::Mix back_right = ways.mixAt( 1.5f, float( 0.75 * std::numbers::pi ) );
           QCOMPARE( back_right.a, int( GaitWays::Right ) );
           QCOMPARE( back_right.b, int( GaitWays::Backward ) );
           QVERIFY( near( t.motion( 0, 5, 5, 0.0 ).gait - t.motion( 0, 0, 0, 0.0 ).gait, 5 * 0.15 / back_right.stride ) );

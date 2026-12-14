@@ -50,6 +50,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace {
 
@@ -430,7 +431,7 @@ addLabels( SceneContent & content,
     // the camera: forward for the depth, and the pixels per meter 1 m in
     // front of it (perspective) or anywhere (top)
     const QVector3D forward = ( camera.target - camera.position ).normalized();
-    const float focal = view.height / ( 2.0f * std::tan( camera.fov_y * float( M_PI ) / 360.0f ) );
+    const float focal = view.height / ( 2.0f * std::tan( camera.fov_y * float( std::numbers::pi ) / 360.0f ) );
     const float top_pixels_per_meter = ( top ? view.height / ( 2.0f * camera.ortho_half_height ) : 0.0f );
 
     // the labels of each player (a number and a card), to sort by depth

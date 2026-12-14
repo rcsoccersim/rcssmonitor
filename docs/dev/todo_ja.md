@@ -73,6 +73,13 @@ rcssmonitor 全体の、まだしていない作業の一覧。計画書 (`docs/
 |---|---|---|---|---|
 | T17 | 笛のほかの効果音 (歓声など) | 総合の計画の対象外 | 中 | 未着手 |
 
+### 1.6 Windows
+
+| # | 項目 | 由来 | 規模 | 状態 |
+|---|---|---|---|---|
+| T24 | Windows でのネイティブのビルドへの対応 (MSYS2 UCRT64。[windows-native_ja.md](windows-native_ja.md)): Windows の CI ジョブ。Linux を前提にしている 5 件のテスト (`config_dialog`、`ui_color_scheme`、`whistle`、`log_cache`、`figure_pack`: `HOME`、`XDG_*`、`~/.rcssmonitor.conf`、ドライブのないパス)。`build/test/` のテストのための librcssrcg の DLL。`rcssmonitor.exe` のアイコン (`src/rcssmonitor.rc` をビルドに入れる) | [Windows と WSL2 の計画の対象外](../plan/2026-12-12-00_windows-wsl2_ja.md) (D12、§8) | 大 | 未着手。今は対応しない (D12) |
+| T25 | Windows 向けのバイナリのリリース: Qt と MinGW の DLL と Qt のプラグイン (たとえば `windeployqt6` で集める)、zip、ライセンスの文書 (LGPL の Qt など)、MSYS2 のない Windows での確認、`docs/dev/release.md` の手順、署名のない実行ファイルへの Windows の警告。先に T24 が要る (対応の方針の見直し、Windows の CI ジョブ、テスト)。20.0.0 で配布をやめた AppImage と同じく、バイナリは保守の負担になる | Windows と WSL2 の計画の対象外 (D14、§8) | 大 | 未決: 始めるなら計画書を作る |
+
 ## 2. Web 版 (rcssmonitor-web) への移植
 
 20.0.0 に向けてデスクトップ版に足した機能 ([総合の計画](../plan/2026-11-22-00_v20-features_ja.md)の F1〜F6) のうち、Web 版に入れるかどうか。2026-11-25 にユーザが決めた (総合の計画の U21)。

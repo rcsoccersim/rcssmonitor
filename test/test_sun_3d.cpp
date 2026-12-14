@@ -38,6 +38,7 @@
 #include "options.h"
 
 #include <cmath>
+#include <numbers>
 
 /*!
   \brief test of the sun of the 3D view and the camera of its shadow map
@@ -56,7 +57,7 @@ private slots:
       {
           const QVector3D d = Sun3D::direction();
           QVERIFY( std::fabs( d.length() - 1.0f ) < 1.0e-5f );
-          const double elevation = std::asin( d.y() ) * 180.0 / M_PI;
+          const double elevation = std::asin( d.y() ) * 180.0 / std::numbers::pi;
           QVERIFY2( std::fabs( elevation - 44.0 ) < 1.0, qPrintable( QString::number( elevation ) ) );
           QVERIFY( d.x() < 0.0f ); // the left
           QVERIFY( d.z() < 0.0f ); // the far side

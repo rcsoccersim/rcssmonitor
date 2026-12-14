@@ -43,6 +43,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace OverlayMath {
 
@@ -333,7 +334,7 @@ catchOutline( const rcss::rcg::ServerParamT & SP,
         outline.arcs_.push_back( Arc{ center, radius, body + min_dir - diagonal, span } );
         outline.arcs_.push_back( Arc{ center, radius, body + min_dir + diagonal, span } );
         outline.between_.push_back( center + Vector2D::from_polar( radius, max_angle - diagonal ) );
-        outline.between_.push_back( center + Vector2D::from_polar( length / std::cos( span * 0.5 * M_PI / 180.0 ),
+        outline.between_.push_back( center + Vector2D::from_polar( length / std::cos( span * 0.5 * std::numbers::pi / 180.0 ),
                                                                    min_angle + span * 0.5 ) );
         outline.between_.push_back( center + Vector2D::from_polar( radius, min_angle + diagonal ) );
     }

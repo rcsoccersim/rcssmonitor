@@ -42,6 +42,7 @@
 #include <QPainter>
 
 #include <cmath>
+#include <numbers>
 
 namespace {
 
@@ -95,7 +96,7 @@ private slots:
           QCOMPARE( g.x, 10.0f );
           QCOMPARE( g.y, 60.0f );
           QVERIFY( std::fabs( g.direction - ( -90.0f ) ) < 1.0e-4f ); // toward -y of the field
-          const float fov = 2.0f * std::atan( std::tan( 17.5f * float( M_PI ) / 180.0f ) * aspect ) * 180.0f / float( M_PI );
+          const float fov = 2.0f * std::atan( std::tan( 17.5f * float( std::numbers::pi ) / 180.0f ) * aspect ) * 180.0f / float( std::numbers::pi );
           QVERIFY( std::fabs( g.fov - fov ) < 1.0e-3f );
 
           QCOMPARE( Guides3D::bearing( QPointF( 0, 0 ), QPointF( 0, 10 ) ), 90.0f );
@@ -215,7 +216,7 @@ private slots:
           int with_ring = 0, without = 0;
           for ( int i = 0; i < 16; ++i )
           {
-              const QPoint at = ( sel + QPointF( radius * std::cos( i * M_PI / 8 ), radius * std::sin( i * M_PI / 8 ) ) ).toPoint();
+              const QPoint at = ( sel + QPointF( radius * std::cos( i * std::numbers::pi / 8 ), radius * std::sin( i * std::numbers::pi / 8 ) ) ).toPoint();
               with_ring += image.pixelColor( at ).lightness();
               without += unselected.pixelColor( at ).lightness();
           }

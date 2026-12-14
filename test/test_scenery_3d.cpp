@@ -35,6 +35,7 @@
 #include "scenery_3d.h"
 
 #include <cmath>
+#include <numbers>
 
 namespace {
 
@@ -76,7 +77,7 @@ private slots:
           int last = SKY_HORIZON.red() + 1;
           for ( int deg = 0; deg <= 90; deg += 10 )
           {
-              const double a = deg * M_PI / 180.0;
+              const double a = deg * std::numbers::pi / 180.0;
               const int red = skyColor( QVector3D( float( std::cos( a ) ), float( std::sin( a ) ), 0.0f ) ).red();
               QVERIFY2( red < last, qPrintable( QString::number( deg ) ) );
               last = red;

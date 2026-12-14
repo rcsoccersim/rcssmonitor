@@ -43,6 +43,8 @@
 
 #include <rcss/rcg/types.h>
 
+#include <numbers>
+
 namespace {
 
 //! the bodies of the bundled Human pack, from which the figures' looks are drawn
@@ -431,7 +433,7 @@ private slots:
           QCOMPARE( c.labels.size(), size_t( 1 ) );
           const Billboard3D & label = c.labels[0];
 
-          const float focal = 720.0f / ( 2.0f * std::tan( 17.5f * float( M_PI ) / 180.0f ) );
+          const float focal = 720.0f / ( 2.0f * std::tan( 17.5f * float( std::numbers::pi ) / 180.0f ) );
           const float depth = 5.0f; // the camera looks level
           const float pixels = textHeight( label ) * focal / depth;
           QVERIFY2( std::fabs( pixels - 24.0f ) < 0.5f, qPrintable( QString::number( pixels ) ) );

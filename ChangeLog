@@ -97,6 +97,11 @@
 	  dual-stack Any) for a server of IPv4, and of IPv6 for one of IPv6,
 	  and take the first IPv4 address of the host. add the tests of UDP
 	  to test_monitor_transport.
+	- use std::numbers (C++20) in place of M_PI and M_SQRT1_2 of
+	  math.h, which MinGW defines only with _USE_MATH_DEFINES without
+	  the GNU extensions. remove the fallback definitions of M_PI. put
+	  the DLL of librcssrcg beside rcssmonitor.exe on Windows, which
+	  has no RPATH. the native build on Windows is still not supported.
 
 2024-04-27  Hidehisa Akiyama  <hidehisaakiyama@users.noreply.github.com>
 

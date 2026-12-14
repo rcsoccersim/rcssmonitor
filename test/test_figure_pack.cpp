@@ -45,6 +45,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace {
 
@@ -1482,7 +1483,7 @@ private slots:
           const QVector3D turned = posed( fi, "hand_l" );
           const float a0 = std::atan2( hand.x(), hand.z() );
           const float a1 = std::atan2( turned.x(), turned.z() );
-          QVERIFY2( std::fabs( std::remainder( ( a0 - a1 ) * 180.0f / float( M_PI ), 360.0f ) - 40.0f ) < 1.0f,
+          QVERIFY2( std::fabs( std::remainder( ( a0 - a1 ) * 180.0f / float( std::numbers::pi ), 360.0f ) - 40.0f ) < 1.0f,
                     qPrintable( QString( "%1 %2" ).arg( a0 ).arg( a1 ) ) );
           fi.actions.caught.way = 0.0f;
 
@@ -1618,7 +1619,7 @@ private slots:
           const auto hipsFacing = [&]( const FigureInstance & fi ) {
               // facing +x (body 0) the left is -y on the field, the world's -z
               const QVector3D l = at( fi, "thigh_l" ) - at( fi, "thigh_r" );
-              return std::atan2( l.x(), -l.z() ) * 180.0f / float( M_PI );
+              return std::atan2( l.x(), -l.z() ) * 180.0f / float( std::numbers::pi );
           };
           FigureInstance fi{ 0, 0.0f, 0.0f, 0.0f, 1.85f, QVector4D( 1.0f, 0.0f, 0.0f, 1.0f ) };
           const float ground = at( fi, "foot_l" ).y();

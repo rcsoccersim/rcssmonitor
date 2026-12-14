@@ -41,6 +41,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 #include <memory>
 
 namespace {
@@ -87,7 +88,7 @@ facing( const QVector3D & left,
 {
     // facing a, the left is (sin a, -cos a) on the field, whose y is the world's z
     const QVector3D l = left - right;
-    return std::atan2( l.x(), -l.z() ) * 180.0f / float( M_PI );
+    return std::atan2( l.x(), -l.z() ) * 180.0f / float( std::numbers::pi );
 }
 
 float
@@ -233,7 +234,7 @@ private slots:
           for ( const float body : { 0.0f, 30.0f, 135.0f, -100.0f } )
           {
               const FigureInstance g = figureAt( 3, 10.0f, -5.0f, body );
-              const float rad = body * float( M_PI ) / 180.0f;
+              const float rad = body * float( std::numbers::pi ) / 180.0f;
               const QVector3D ahead( std::cos( rad ), 0.0f, std::sin( rad ) );
               const QVector3D left( std::sin( rad ), 0.0f, -std::cos( rad ) );
               const QVector3D toes = nodeAt( M_figures, g, 0.0, "ball_l" ) - nodeAt( M_figures, g, 0.0, "foot_l" );
@@ -318,7 +319,7 @@ private slots:
                            : QVector3D( 0.0f, -100.0f, 0.0f ) );
               };
           //! the field angle of a vector across
-          auto across = []( const QVector3D & v ) { return std::atan2( v.z(), v.x() ) * 180.0f / float( M_PI ); };
+          auto across = []( const QVector3D & v ) { return std::atan2( v.z(), v.x() ) * 180.0f / float( std::numbers::pi ); };
 
           // each figure's, the body's center moved with its head bone
           const FigureInstance f = figureAt( 3, 10.0f, -5.0f, 30.0f ); // 2.22 m
@@ -339,7 +340,7 @@ private slots:
           QVERIFY( ( head.map( local ) - center ).length() < 1.0e-4f );
 
           // in the head drawn: above the bone, below the top, a little ahead
-          const float rad = f.body * float( M_PI ) / 180.0f;
+          const float rad = f.body * float( std::numbers::pi ) / 180.0f;
           const QVector3D ahead( std::cos( rad ), 0.0f, std::sin( rad ) );
           const QVector3D d = center - head.column( 3 ).toVector3D();
           QVERIFY2( d.y() > 0.1f && d.y() < 0.2f, qPrintable( QString::number( d.y() ) ) );
@@ -650,7 +651,7 @@ private slots:
               {
                   FigureInstance f = figureAt( 0, 0.0f, 0.0f, 20.0f );
                   f.motion.gait = 0.3;
-                  const float rad = ( 20.0f + way ) * float( M_PI ) / 180.0f;
+                  const float rad = ( 20.0f + way ) * float( std::numbers::pi ) / 180.0f;
                   f.motion.vx = speed * std::cos( rad );
                   f.motion.vy = speed * std::sin( rad );
                   *hips = facing( nodeAt( M_forward, f, 0.0, "thigh_l" ), nodeAt( M_forward, f, 0.0, "thigh_r" ) );
@@ -663,7 +664,7 @@ private slots:
           {
               float hips, chest;
               const float twist = facings( way, &hips, &chest );
-              const float expected = Figures3D::TWIST_MAX * std::sin( 2.0f * way * float( M_PI ) / 180.0f );
+              const float expected = Figures3D::TWIST_MAX * std::sin( 2.0f * way * float( std::numbers::pi ) / 180.0f );
               QVERIFY2( std::fabs( twist - expected ) < 1.0e-3f, qPrintable( QString::number( twist ) ) );
               QVERIFY2( std::fabs( angleBetween( hips, hips0 ) - expected ) < 1.0f,
                         qPrintable( QString( "%1: hips %2" ).arg( way ).arg( angleBetween( hips, hips0 ) ) ) );
@@ -793,9 +794,9 @@ private slots:
                              const float height,
                              const double from,
                              const double to ) {
-              const float rad = ( body + toward ) * float( M_PI ) / 180.0f;
+              const float rad = ( body + toward ) * float( std::numbers::pi ) / 180.0f;
               const QVector3D way( std::cos( rad ), 0.0f, std::sin( rad ) );
-              const float stride = ways.mixAt( speed, toward * float( M_PI ) / 180.0f ).stride;
+              const float stride = ways.mixAt( speed, toward * float( std::numbers::pi ) / 180.0f ).stride;
               const float scale = height / SceneBuilder::PERSON_HEIGHT;
               QVector3D low( 1.0e9f, 0.0f, 1.0e9f ), high( -1.0e9f, 0.0f, -1.0e9f );
               for ( int k = 0; k <= 10; ++k )
@@ -842,8 +843,8 @@ private slots:
                   for ( int k = 0; k < 200; ++k )
                   {
                       const double gait = 2.0 * k / 200;
-                      const float rad = ( body + t ) * float( M_PI ) / 180.0f;
-                      const float along = float( gait ) * ways.mixAt( speed, t * float( M_PI ) / 180.0f ).stride;
+                      const float rad = ( body + t ) * float( std::numbers::pi ) / 180.0f;
+                      const float along = float( gait ) * ways.mixAt( speed, t * float( std::numbers::pi ) / 180.0f ).stride;
                       FigureInstance f = figureAt( 0, along * std::cos( rad ), along * std::sin( rad ), body, SceneBuilder::PERSON_HEIGHT );
                       f.motion.gait = gait;
                       f.motion.vx = std::cos( rad ) * speed;
@@ -939,7 +940,7 @@ private slots:
           auto at = [&]( const float toward, const char * node ) {
               FigureInstance f = figureAt( 0, 0.0f, 0.0f, 20.0f );
               f.motion.gait = 0.3;
-              const float rad = ( 20.0f + toward ) * float( M_PI ) / 180.0f;
+              const float rad = ( 20.0f + toward ) * float( std::numbers::pi ) / 180.0f;
               f.motion.vx = speed * std::cos( rad );
               f.motion.vy = speed * std::sin( rad );
               return nodeAt( M_figures, f, 0.0, node );
@@ -947,14 +948,14 @@ private slots:
           for ( const float toward : { 60.0f, -60.0f, 120.0f } )
           {
               FigureInstance f = figureAt( 0, 0.0f, 0.0f, 20.0f );
-              const float rad = ( 20.0f + toward ) * float( M_PI ) / 180.0f;
+              const float rad = ( 20.0f + toward ) * float( std::numbers::pi ) / 180.0f;
               f.motion.vx = speed * std::cos( rad );
               f.motion.vy = speed * std::sin( rad );
-              const float twist = M_figures.gaitWays().twistAt( toward * float( M_PI ) / 180.0f ) * 180.0f / float( M_PI );
+              const float twist = M_figures.gaitWays().twistAt( toward * float( std::numbers::pi ) / 180.0f ) * 180.0f / float( std::numbers::pi );
               QVERIFY( std::fabs( twist ) > 5.0f );
               QVERIFY( std::fabs( M_figures.twistOf( f ) - twist ) < 1.0e-3f );
               const Figures3D::Gait gait = M_figures.gaitOf( f );
-              const GaitWays::Mix ways = M_figures.gaitWays().mixAt( speed, toward * float( M_PI ) / 180.0f );
+              const GaitWays::Mix ways = M_figures.gaitWays().mixAt( speed, toward * float( std::numbers::pi ) / 180.0f );
               QCOMPARE( gait.ways.a, ways.a );
               QCOMPARE( gait.ways.b, ways.b );
               QCOMPARE( gait.ways.t, ways.t );
@@ -996,7 +997,7 @@ private slots:
           FigureInstance upright = figureAt( 0, 5.0f, 5.0f, 90.0f ); // facing the field's +y, the world's +z
           const QVector3D head0 = nodeAt( M_figures, upright, 0.0, "Head" );
           const QVector3D foot0 = M_figures.modelMatrix( upright ).map( QVector3D( 0.0f, M_figures.model().min_y, 0.0f ) );
-          const float most = Figures3D::TILT_MAX * std::tanh( 1.0f ) * float( M_PI ) / 180.0f;
+          const float most = Figures3D::TILT_MAX * std::tanh( 1.0f ) * float( std::numbers::pi ) / 180.0f;
           struct Case {
               float ax, ay; //!< on the field
               QVector3D toward; //!< the head goes (world)
@@ -1021,7 +1022,7 @@ private slots:
           FigureInstance f = upright;
           f.motion.ay = 1000.0f;
           const float y = ( nodeAt( M_figures, f, 0.0, "Head" ) - foot0 ).y();
-          QVERIFY( std::fabs( y - head0.y() * std::cos( Figures3D::TILT_MAX * float( M_PI ) / 180.0f ) ) < 0.01f );
+          QVERIFY( std::fabs( y - head0.y() * std::cos( Figures3D::TILT_MAX * float( std::numbers::pi ) / 180.0f ) ) < 0.01f );
       }
 
     //! through points, eased between them, flat beyond
@@ -1092,7 +1093,7 @@ private slots:
                   m.globals( local, g );
                   // where the node's +z goes, turned about the vertical (the model's angle)
                   const QVector3D z = g[m.nodeIndex( name )].mapVector( QVector3D( 0.0f, 0.0f, 1.0f ) );
-                  return std::atan2( z.x(), z.z() ) * 180.0f / float( M_PI );
+                  return std::atan2( z.x(), z.z() ) * 180.0f / float( std::numbers::pi );
               };
           // a field angle is the model's the other way
           QVERIFY2( std::fabs( angleBetween( turned( 0.0f, "Head" ), turned( 40.0f, "Head" ) ) - 40.0f ) < 2.0f,
@@ -1162,7 +1163,7 @@ private slots:
           const QVector3D toes = footAt( KickKind::Pass, true, 0.0f, 0.0f, "ball_r" ) - footAt( KickKind::Pass, true, 0.0f );
           const QVector3D shot_toes = footAt( KickKind::Shot, true, 0.0f, 0.0f, "ball_r" ) - footAt( KickKind::Shot, true, 0.0f );
           const float turn = std::atan2( toes.z(), toes.x() ) - std::atan2( shot_toes.z(), shot_toes.x() );
-          QVERIFY2( std::fabs( turn * 180.0f / float( M_PI ) - 30.0f ) < 10.0f, qPrintable( QString::number( turn * 180.0f / float( M_PI ) ) ) );
+          QVERIFY2( std::fabs( turn * 180.0f / float( std::numbers::pi ) - 30.0f ) < 10.0f, qPrintable( QString::number( turn * 180.0f / float( std::numbers::pi ) ) ) );
           // kicked to the left: the follow-through to the left (-z)
           QVERIFY( footAt( KickKind::Shot, true, 0.6f, -30.0f ).z() < footAt( KickKind::Shot, true, 0.6f ).z() - 0.2f );
       }
@@ -1253,7 +1254,7 @@ private slots:
               q.actions.point_way = 30.0f;
               q.actions.neck = neck;
               const QVector3D arm = nodeAt( M_figures, q, 0.0, "hand_r" ) - nodeAt( M_figures, q, 0.0, "upperarm_r" );
-              const float way = std::atan2( arm.z(), arm.x() ) * 180.0f / float( M_PI ); // facing +x, the right is +z
+              const float way = std::atan2( arm.z(), arm.x() ) * 180.0f / float( std::numbers::pi ); // facing +x, the right is +z
               QVERIFY2( std::fabs( way - 30.0f ) < 6.0f, qPrintable( QString( "%1: %2" ).arg( neck ).arg( way ) ) );
           }
           // near the feet: the arm lower
@@ -1272,7 +1273,7 @@ private slots:
                   std::vector< QMatrix4x4 > gl;
                   M_figures.model().globals( local, gl );
                   const QVector3D z = gl[M_figures.model().nodeIndex( name )].mapVector( QVector3D( 0.0f, 0.0f, 1.0f ) );
-                  return std::atan2( z.x(), z.z() ) * 180.0f / float( M_PI );
+                  return std::atan2( z.x(), z.z() ) * 180.0f / float( std::numbers::pi );
               };
           FigureInstance still = figureAt( 0, 0.0f, 0.0f, 0.0f, 1.85f );
           p.actions.point_way = 170.0f;
@@ -1431,8 +1432,8 @@ private slots:
           }
           // running: the gait's (no lag)
           FigureInstance run = f;
-          run.motion.vx = 6.0f * std::cos( 20.0f * float( M_PI ) / 180.0f );
-          run.motion.vy = 6.0f * std::sin( 20.0f * float( M_PI ) / 180.0f );
+          run.motion.vx = 6.0f * std::cos( 20.0f * float( std::numbers::pi ) / 180.0f );
+          run.motion.vy = 6.0f * std::sin( 20.0f * float( std::numbers::pi ) / 180.0f );
           float run_hips, run_chest;
           facings( run, &run_hips, &run_chest );
           run.motion.lag = 0.0f;

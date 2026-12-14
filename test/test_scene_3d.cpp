@@ -63,6 +63,7 @@
 #include <QPainter>
 
 #include <cmath>
+#include <numbers>
 #include <functional>
 #include <memory>
 
@@ -231,7 +232,7 @@ TestScene3D::ground()
     // the center line (x = 0) at the top of the view, and the grass 3 m to its right
     QVERIFY2( distance( first.pixelColor( w / 2, h / 8 ), line ) < 90,
               qPrintable( first.pixelColor( w / 2, h / 8 ).name() ) );
-    const int px_per_m = int( h / ( 2 * 10 * std::tan( 17.5 * M_PI / 180 ) ) );
+    const int px_per_m = int( h / ( 2 * 10 * std::tan( 17.5 * std::numbers::pi / 180 ) ) );
     QVERIFY2( distance( first.pixelColor( w / 2 + 3 * px_per_m, h / 8 ), field ) < 12,
               qPrintable( first.pixelColor( w / 2 + 3 * px_per_m, h / 8 ).name() ) );
 
@@ -304,7 +305,7 @@ TestScene3D::content()
     const QColor head = first.pixelColor( w / 2, h / 2 );
     QVERIFY2( distance( head, team ) < 100, qPrintable( head.name() ) );
     // the ball, 3 m to the right and 2 m up, nearer to the camera
-    const double px_per_m = h / ( 2 * 10 * std::tan( 17.5 * M_PI / 180 ) ); // on the ground
+    const double px_per_m = h / ( 2 * 10 * std::tan( 17.5 * std::numbers::pi / 180 ) ); // on the ground
     const double ball_y = 2.0 + SceneBuilder::ballRadius( Options::instance(), holder.serverParam().ball_size_ );
     const QColor ball_px = first.pixelColor( w / 2 + int( 3 * px_per_m * 10.0 / ( 10.0 - ball_y ) ), h / 2 );
     QVERIFY2( distance( ball_px, ball ) < 120, qPrintable( ball_px.name() ) );
@@ -522,7 +523,7 @@ TestScene3D::batches()
     scene.render( fbo.handle(), w, h, camera, content );
     QCOMPARE( image, fbo.toImage() );
 
-    const double px_per_m = h / ( 2 * 10 * std::tan( 17.5 * M_PI / 180 ) ); // at the ground
+    const double px_per_m = h / ( 2 * 10 * std::tan( 17.5 * std::numbers::pi / 180 ) ); // at the ground
     auto screen = [&]( const double x, const double y ) {
         return QPoint( int( std::lround( w / 2 + x * px_per_m ) ), int( std::lround( h / 2 + y * px_per_m ) ) );
     };
@@ -1145,8 +1146,8 @@ TestScene3D::sky()
     QCOMPARE( image, fbo.toImage() );
 
     // the row of the middle column seen at an angle above (+) or below (-) level
-    const double f = ( h / 2.0 ) / std::tan( camera.fov_y / 2.0 * M_PI / 180.0 );
-    const auto row = [&]( const double degree ) { return int( std::lround( h / 2.0 - std::tan( degree * M_PI / 180.0 ) * f ) ); };
+    const double f = ( h / 2.0 ) / std::tan( camera.fov_y / 2.0 * std::numbers::pi / 180.0 );
+    const auto row = [&]( const double degree ) { return int( std::lround( h / 2.0 - std::tan( degree * std::numbers::pi / 180.0 ) * f ) ); };
     const auto color = [&]( const QVector4D & c ) { return QColor::fromRgbF( c.x(), c.y(), c.z() ); };
     const auto mix = []( const QColor & a, const QColor & b, const double t ) {
         return QColor::fromRgbF( a.redF() * ( 1 - t ) + b.redF() * t, a.greenF() * ( 1 - t ) + b.greenF() * t,
@@ -1157,14 +1158,14 @@ TestScene3D::sky()
     // the sky above
     for ( const double up : { 2.0, 8.0, 16.0 } )
     {
-        const double a = up * M_PI / 180.0;
+        const double a = up * std::numbers::pi / 180.0;
         const QColor expected = Scenery3D::skyColor( QVector3D( float( std::cos( a ) ), float( std::sin( a ) ), 0.0f ) );
         const QColor c = image.pixelColor( w / 2, row( up ) );
         QVERIFY2( distance( c, expected ) < 10, qPrintable( QString( "%1: %2 %3" ).arg( up ).arg( c.name(), expected.name() ) ) );
     }
     // the ground beyond, 300 m on: its color; 1000 m on, in the haze
-    const double at300 = std::atan( 50.0 / 300.0 ) * 180.0 / M_PI;
-    const double at1000 = std::atan( 50.0 / 1000.0 ) * 180.0 / M_PI;
+    const double at300 = std::atan( 50.0 / 300.0 ) * 180.0 / std::numbers::pi;
+    const double at1000 = std::atan( 50.0 / 1000.0 ) * 180.0 / std::numbers::pi;
     QVERIFY2( distance( image.pixelColor( w / 2, row( -at300 ) ), far ) < 8,
               qPrintable( image.pixelColor( w / 2, row( -at300 ) ).name() ) );
     const QColor hazy = mix( far, Scenery3D::SKY_HORIZON, Scenery3D::haze( std::hypot( 1000.0f, 50.0f ) ) );

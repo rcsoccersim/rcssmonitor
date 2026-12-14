@@ -41,6 +41,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <numbers>
 
 namespace BallAids3D {
 
@@ -133,7 +134,7 @@ metersPerPixel( const CameraPose & camera,
     }
     const QVector3D forward = ( camera.target - camera.position ).normalized();
     const float depth = std::max( 0.1f, QVector3D::dotProduct( at - camera.position, forward ) );
-    return depth * 2.0f * std::tan( camera.fov_y * 0.5f * float( M_PI ) / 180.0f ) / h;
+    return depth * 2.0f * std::tan( camera.fov_y * 0.5f * float( std::numbers::pi ) / 180.0f ) / h;
 }
 
 /*-------------------------------------------------------------------*/
