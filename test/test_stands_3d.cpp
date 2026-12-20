@@ -174,7 +174,7 @@ private slots:
       the images: of their sizes, the same every time; along each stand to
       the right seen from the pitch; the fans of each team toward its end,
       behind a goal mostly the team that keeps it; no one on the stairs,
-      which are painted every row
+      which are painted on every seating row
     */
     void images()
       {
@@ -196,7 +196,7 @@ private slots:
                   int n = 0;
                   const int x0 = int( ( a0 + s.half_length ) * PIXELS_PER_METER );
                   const int x1 = int( ( a1 + s.half_length ) * PIXELS_PER_METER );
-                  for ( int y = 0; y < rowTop( STAND_ROWS - 1 ) + ROW_PIXELS; ++y )
+                  for ( int y = 0; y < rowTop( STAND_ROWS - 1 ); ++y )
                   {
                       for ( int x = std::max( 0, x0 ); x < std::min( img.width(), x1 ); ++x )
                       {
@@ -227,9 +227,9 @@ private slots:
                   QVERIFY2( k > 10 * o, qPrintable( QString( "%1 %2" ).arg( k ).arg( o ) ) );
               }
               QVERIFY( count( QColor( 0x1c, 0x1c, 0x1e ), -L, L ) > 0 ); // the plain clothes
-              // the stairs at a = 0: no one, and painted every row
+              // the stairs at a = 0: no one, and painted on every seating row
               const int stair = int( L * PIXELS_PER_METER );
-              for ( int y = 0; y < rowTop( STAND_ROWS - 1 ) + ROW_PIXELS; ++y )
+              for ( int y = 0; y < rowTop( STAND_ROWS - 1 ); ++y )
               {
                   for ( int x = stair - 4; x <= stair + 4; ++x )
                   {
@@ -237,7 +237,7 @@ private slots:
                       QVERIFY( distance( img.pixelColor( x, y ), right.color ) > 60 );
                   }
               }
-              for ( int r = 0; r < STAND_ROWS; ++r )
+              for ( int r = 0; r < STAND_ROWS - 1; ++r )
               {
                   const QColor c = img.pixelColor( stair, rowTop( r ) + 4 );
                   QVERIFY2( c.saturation() < 40 && c.lightness() > 90, qPrintable( c.name() ) );
@@ -246,6 +246,21 @@ private slots:
           // each stand its own crowd
           QVERIFY( all[0] != all[1] );
           QVERIFY( all[2] != all[3] );
+      }
+
+    void topWalkway()
+      {
+          const Stadium3D::TeamLook left, right;
+          const int top_px = rowTop( STAND_ROWS - 1 );
+          for ( int index = 0; index < STAND_COUNT; ++index )
+          {
+              const QImage img = Stands3D::image( index, left, right );
+              // Sample the last pixel row of the previous tread, away from its aisle.
+              const QRgb tread = img.pixel( img.width() / 2 + 3 * PIXELS_PER_METER, top_px - 1 );
+              QImage walkway( img.width(), ROW_PIXELS, img.format() );
+              walkway.fill( tread );
+              QCOMPARE( img.copy( 0, top_px, img.width(), ROW_PIXELS ), walkway );
+          }
       }
 };
 
