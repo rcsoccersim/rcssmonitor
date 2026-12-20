@@ -322,6 +322,38 @@ private slots:
           clock.advance( 5.0, 0.0, 30.0 );
           QCOMPARE( clock.advance( 5.0, 10.0, 30.0 ), 5.0 + Interpolate::LiveClock::MAX_ELAPSED );
       }
+
+    void delayedLiveClock()
+      {
+          Interpolate::LiveClock clock;
+          const std::size_t delay = 10;
+          auto draw = [&]( const std::size_t frame_count,
+                           const double since_newest,
+                           const double elapsed )
+          {
+              return clock.advance( Interpolate::liveTime( frame_count, since_newest, delay ),
+                                    elapsed, double( frame_count - 1 ), false );
+          };
+
+          QCOMPARE( draw( 101, 0.0, 0.0 ), 90.0 );
+          for ( int elapsed = 1; elapsed <= 10; ++elapsed )
+          {
+              draw( 101, elapsed, 1.0 );
+          }
+          QCOMPARE( clock.time(), 100.0 );
+
+          // A late frame puts the target at 91, but the 3D view must not rewind.
+          QCOMPARE( draw( 102, 0.0, 0.5 ), 100.0 );
+          QCOMPARE( draw( 104, 0.0, 0.5 ), 100.0 );
+          QVERIFY( draw( 111, 0.0, 0.5 ) > 100.0 );
+          QCOMPARE( draw( 125, 0.0, 0.5 ), 114.0 ); // forward snap still works
+
+          // An explicit seek can still move back to a newly selected delay.
+          clock.reset();
+          QCOMPARE( clock.advance( Interpolate::liveTime( 125, 0.0, 20 ),
+                                    0.5, 124.0, false ),
+                    104.0 );
+      }
 };
 
 QTEST_MAIN( TestInterpolate )
