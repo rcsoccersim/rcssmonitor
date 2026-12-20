@@ -73,6 +73,8 @@ FieldView3D::FieldView3D( DispHolder & disp_holder,
     // without a timer of our own.
     connect( this, SIGNAL( frameSwapped() ),
              this, SLOT( drawNext() ) );
+    connect( &M_log_player, &LogPlayer::livePositionReset,
+             this, [this] { M_live_clock.reset(); } );
 
     // the times of the frames, to measure (docs/plan/2026-11-11_3d-view.md §10.3)
     M_timing.on = ! qEnvironmentVariableIsEmpty( "RCSSMONITOR_3D_TIMING" );
@@ -170,7 +172,8 @@ FieldView3D::paintGL()
         const double time = M_live_clock.advance( Interpolate::liveTime( frames.size(), since_newest,
                                                                          delay_frames ),
                                                   since_drawn,
-                                                  double( frames.size() - 1 ) );
+                                                  double( frames.size() - 1 ),
+                                                  delay_frames == 0 );
         at = Interpolate::positionAt( frames.size(), time );
     }
     else

@@ -144,8 +144,8 @@ Position positionAt( const std::size_t frame_count,
   early or late: following liveTime() itself, the time would jump by that
   at every frame, which shows on a fast ball (§5.2). The clock goes on at
   the speed of the simulation, faster or slower (by TIME_CONSTANT) to catch
-  up with liveTime(); it never goes back, and it jumps only when far from it
-  (another game, the oldest frames dropped).
+  up with liveTime(). It can jump to a distant target; in delayed live mode
+  a late frame must not make the clock jump backward.
 */
 class LiveClock {
 public:
@@ -162,13 +162,16 @@ public:
       \param target where the frames put the time (liveTime())
       \param elapsed the simulation steps since the last drawing
       \param latest the newest frame: not beyond it
+      \param allow_backward_snap false in delayed live mode, to avoid replaying
+      frames when the stream resumes; reset() for intentional jumps
       \return the time to draw at (in frames, with the fraction)
     */
     double advance( const double target,
                     const double elapsed,
-                    const double latest );
+                    const double latest,
+                    const bool allow_backward_snap = true );
 
-    //! start again (not live): the next advance() jumps to its target
+    //! the next advance() jumps to its target, even backward
     void reset() { M_valid = false; }
 
     double time() const { return M_time; }
