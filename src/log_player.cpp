@@ -479,6 +479,7 @@ LogPlayer::setLiveMode()
 {
     M_live_mode = true;
     M_timer->stop();
+    emit livePositionReset();
 
     if ( liveDelayFrames() > 0 )
     {
@@ -504,6 +505,7 @@ LogPlayer::applyLiveDelay()
         return;
     }
 
+    emit livePositionReset();
     if ( liveDelayFrames() > 0 )
     {
         showDelayedLive( true );
