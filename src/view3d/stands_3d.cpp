@@ -233,7 +233,7 @@ mesh( const int index )
 
     // the rows: each tread (its front edge at the bottom of the row's band,
     // the legs), and the riser up to the next (the bodies and heads); the
-    // last tread goes back to the back wall
+    // last tread is a walkway that goes back to the back wall
     for ( int k = 0; k < STAND_ROWS; ++k )
     {
         const float y = WALL + k * RISER;
@@ -303,7 +303,11 @@ image( const int index,
         }
         return false;
     };
-    for ( int r = 0; r < STAND_ROWS; ++r )
+    // The highest tread has no riser behind it, so it has no seats or crowd.
+    const int walkway_top = rowTop( STAND_ROWS - 1 );
+    fill( 0, W, walkway_top, walkway_top + ROW_PIXELS, STEP_TREAD );
+
+    for ( int r = 0; r < STAND_ROWS - 1; ++r )
     {
         const int top_px = rowTop( r );
         fill( 0, W, top_px, top_px + RISER_PX, STEP_RISER );
