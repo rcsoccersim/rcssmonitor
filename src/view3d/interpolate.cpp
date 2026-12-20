@@ -205,10 +205,13 @@ positionAt( const std::size_t frame_count,
 double
 LiveClock::advance( const double target,
                     const double elapsed,
-                    const double latest )
+                    const double latest,
+                    const bool allow_backward_snap )
 {
+    const double distance = target - M_time;
     if ( ! M_valid
-         || std::fabs( target - M_time ) > SNAP )
+         || distance > SNAP
+         || ( allow_backward_snap && distance < -SNAP ) )
     {
         M_time = target;
         M_valid = true;
@@ -218,7 +221,7 @@ LiveClock::advance( const double target,
         // at the simulation's speed, faster when behind, slower (never
         // backward) when ahead
         const double step = std::max( 0.0, std::min( MAX_ELAPSED, elapsed ) );
-        const double rate = std::max( 0.0, std::min( 2.0, 1.0 + ( target - M_time ) / TIME_CONSTANT ) );
+        const double rate = std::max( 0.0, std::min( 2.0, 1.0 + distance / TIME_CONSTANT ) );
         M_time += step * rate;
     }
     M_time = std::max( 0.0, std::min( latest, M_time ) );

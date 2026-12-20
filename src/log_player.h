@@ -186,6 +186,9 @@ signals:
                        size_t maximum );
     void quitRequested();
 
+    //! An explicit Live Mode or delay change can seek backward in both views.
+    void livePositionReset();
+
 };
 
 #endif
